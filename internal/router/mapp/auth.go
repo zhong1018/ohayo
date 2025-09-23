@@ -13,6 +13,8 @@ import (
 func AuthRouter(group *gin.RouterGroup) {
 	group.POST(`login`, mapp.Login)
 	group.POST(`logout`, mapp.Logout)
-	group.POST(`get_oauth_url`, mapp.GetOAuthUrl)
-	group.POST(`get_code`, mapp.GetCode)
+
+	// 授权相关 后面加
+	group.GET(`get_oauth_url`, mapp.GetOAuthUrl)
+	group.GET(`get_code`, mapp.GetCode)
 }

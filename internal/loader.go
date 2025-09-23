@@ -57,7 +57,6 @@ func initRouter(ctx *cli.Context) *router.Router {
 		r.IncludeRouter(`/`,
 			mapp.AuthRouter,
 		)
-		r.Router.Static("/", "./MP_verify_age5TDGNLUxQurd1.txt")
 	}
 
 	return r

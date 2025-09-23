@@ -103,3 +103,7 @@ profile.out
 *_test.go
 *.toml
 *.log
+
+cmd/natapp
+*.zip
+

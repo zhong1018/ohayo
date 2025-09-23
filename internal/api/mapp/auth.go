@@ -78,6 +78,7 @@ func Logout(ctx *gin.Context) {
 	resp.Ok(ctx)
 }
 
+// 获取链接
 func GetOAuthUrl(ctx *gin.Context) {
 	url := user.NewAuthLogic(ctx, global.DB).GetOAuthUrl()
 

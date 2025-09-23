@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"ohayo/pkg/wslogger"
 	"time"
 
@@ -76,10 +77,8 @@ func (u *IdentUser) GenerateOAuthURL(state string) string {
 		state = base64.StdEncoding.EncodeToString(b)
 	}
 
-	url := fmt.Sprintf("%s?appid=%s&redirect_uri=%s&response_type=code&scope=snsapi_userinfo&state=%s#wechat_redirect",
-		oauthURL, u.config.AppID, u.config.RedirectURI, state)
-
-	return url
+	return fmt.Sprintf("%s?appid=%s&redirect_uri=%s&response_type=code&scope=snsapi_userinfo&state=%s#wechat_redirect",
+		oauthURL, u.config.AppID, url.QueryEscape(u.config.RedirectURI), state)
 }
 
 // GetAccessToken 通过授权码获取访问令牌

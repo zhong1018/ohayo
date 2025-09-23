@@ -107,19 +107,14 @@ func (s *UserAuthService) AuthJwtEncode(userId int, isLoginUser bool, salt strin
 type UserLoginArgs struct {
 	AppPackageName  string
 	AppVersion      string
-	AppId           int
 	IpCountry       string
 	Ip              string
 	DeviceUDID      string
 	LoginType       int
 	ThirdToken      string
-	LineCode        string
-	LineRedirectUri string
 	WxCode          string
 	ClientType      int
 	UserAgent       string
-	DeviceModel     string
-	InstallTime     int
 }
 
 // UserLogin
@@ -213,18 +208,12 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 		return userInfo, isNewUser, false, errors.New(`账号已禁用`)
 	}
 
-	// 本次不为空的时候更新
-	userAgent := userInfo.UserAgent
-	if loginArgs.UserAgent != "" {
-		userAgent = loginArgs.UserAgent
-	}
 
 	// 更新用户登录数据
 	updateData := map[string]interface{}{
 		"last_login_ip":   loginArgs.Ip,
 		"last_login_time": utils.UnixTs(),
 		"last_login_type": loginType,
-		"user_agent":      userAgent,
 	}
 	err = userService.UpdateUserInfo(userInfo.ID, updateData)
 	if err != nil {
@@ -241,5 +230,5 @@ func (s *UserAuthService) GetWxAuthUrl() string {
 		return ""
 	}
 
-	return thirdUserService.GetWxAuthUrl("")
+	return thirdUserService.GetWxAuthUrl("STATE")
 }

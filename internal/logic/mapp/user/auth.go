@@ -97,8 +97,6 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	loginResp.Token = token
 	loginResp.UserId = userID
 	loginResp.Name = userInfo.Name
-	loginResp.Avatar = userInfo.Avatar
-	loginResp.Gender = userInfo.Gender
 	loginResp.IsNew = isNewUser
 	loginResp.CreateTime = userInfo.CreateTime
 

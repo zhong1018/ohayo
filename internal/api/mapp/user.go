@@ -1,0 +1,48 @@
+package mapp
+
+import (
+	"gorm.io/gorm"
+
+	"ohayo/internal/common/global"
+	"ohayo/internal/common/resp"
+	logic "ohayo/internal/logic/mapp/user_profile"
+	requestBase "ohayo/internal/request"
+	request "ohayo/internal/request/mapp"
+
+	"github.com/gin-gonic/gin"
+)
+
+// SubmitUserProfile godoc
+// @Summary 提交个人信息
+// @Description 提交用户个人信息接口
+// @Tags 用户认证
+// @Accept json
+// @Produce json
+// @Param data body request.SubmitProfileReq true "提交个人信息请求参数"
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /auth/submit-profile [post]
+// @since 2024-06-20 15:46:55
+func SubmitUserProfile(ctx *gin.Context) {
+	var req request.SubmitProfileReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		lg := logic.NewUserProfileLogic(ctx, tx)
+		err := lg.SubmitUserProfile(&req)
+		if err != nil {
+			return err
+		}
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+}
+
+// 获取个人报名过的活动id列表
