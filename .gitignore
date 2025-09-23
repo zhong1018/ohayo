@@ -87,7 +87,7 @@ profile.out
 /cmd/tmp
 /cmd/logs
 /cmd/dal
-/cmd/neptune
+/cmd/ohayo
 /cmd/config.local.json
 /cmd/config.test.json
 /cmd/config.release.json

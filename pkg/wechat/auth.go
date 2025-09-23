@@ -1,0 +1,177 @@
+package wechat
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"ohayo/pkg/wslogger"
+	"time"
+
+	"github.com/go-resty/resty/v2"
+)
+
+const (
+	// OAuth相关URL
+	oauthURL       = "https://open.weixin.qq.com/connect/oauth2/authorize"
+	accessTokenURL = "https://api.weixin.qq.com/sns/oauth2/access_token"
+	userInfoURL    = "https://api.weixin.qq.com/sns/userinfo"
+)
+
+// IdentUser 微信认证用户
+type IdentUser struct {
+	ctx    context.Context
+	config Config
+	client *resty.Client
+}
+
+// UserProfile 微信用户信息
+type UserProfile struct {
+	OpenID     string   `json:"openid"`
+	Nickname   string   `json:"nickname"`
+	Sex        int      `json:"sex"`
+	Province   string   `json:"province"`
+	City       string   `json:"city"`
+	Country    string   `json:"country"`
+	HeadImgURL string   `json:"headimgurl"`
+	Privilege  []string `json:"privilege"`
+	UnionID    string   `json:"unionid"`
+}
+
+// TokenResponse 获取访问令牌响应
+type TokenResponse struct {
+	AccessToken  string `json:"access_token"`
+	ExpiresIn    int    `json:"expires_in"`
+	RefreshToken string `json:"refresh_token"`
+	OpenID       string `json:"openid"`
+	Scope        string `json:"scope"`
+	UnionID      string `json:"unionid"`
+	ErrCode      int    `json:"errcode"`
+	ErrMsg       string `json:"errmsg"`
+}
+
+// Auth 获取微信认证用户
+func (c *WxClient) Auth() *IdentUser {
+	client := resty.New()
+	client.SetTimeout(10 * time.Second)
+	client.SetRetryCount(3)
+
+	return &IdentUser{
+		ctx:    c.ctx,
+		config: c.config,
+		client: client,
+	}
+}
+
+// GenerateOAuthURL 生成微信OAuth授权URL
+func (u *IdentUser) GenerateOAuthURL(state string) string {
+	if state == "" {
+		// 生成随机state
+		b := make([]byte, 16)
+		rand.Read(b)
+		state = base64.StdEncoding.EncodeToString(b)
+	}
+
+	url := fmt.Sprintf("%s?appid=%s&redirect_uri=%s&response_type=code&scope=snsapi_userinfo&state=%s#wechat_redirect",
+		oauthURL, u.config.AppID, u.config.RedirectURI, state)
+
+	return url
+}
+
+// GetAccessToken 通过授权码获取访问令牌
+func (u *IdentUser) GetAccessToken(code string) (*TokenResponse, error) {
+	url := fmt.Sprintf("%s?appid=%s&secret=%s&code=%s&grant_type=authorization_code",
+		accessTokenURL, u.config.AppID, u.config.AppSecret, code)
+
+	resp, err := u.client.R().Get(url)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode() != http.StatusOK {
+		return nil, fmt.Errorf("invalid status code: %d", resp.StatusCode())
+	}
+
+	var tokenResp TokenResponse
+	if err := json.Unmarshal(resp.Body(), &tokenResp); err != nil {
+		return nil, err
+	}
+
+	if tokenResp.ErrCode != 0 {
+		return nil, fmt.Errorf("wechat error: %d - %s", tokenResp.ErrCode, tokenResp.ErrMsg)
+	}
+
+	return &tokenResp, nil
+}
+
+// GetUserInfo 通过访问令牌获取用户信息
+func (u *IdentUser) GetUserInfo(accessToken, openID string) (*UserProfile, error) {
+	url := fmt.Sprintf("%s?access_token=%s&openid=%s&lang=zh_CN",
+		userInfoURL, accessToken, openID)
+
+	resp, err := u.client.SetRetryCount(3).GetClient().Get(url)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() {
+		if err = resp.Body.Close(); err != nil {
+			wslogger.Error(`feishu error:` + err.Error())
+		}
+	}()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("invalid status code: %d", resp.StatusCode)
+	}
+
+	var userResp struct {
+		ErrCode int    `json:"errcode"`
+		ErrMsg  string `json:"errmsg"`
+		UserProfile
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(body, &userResp); err != nil {
+		return nil, err
+	}
+
+	if userResp.ErrCode != 0 {
+		return nil, fmt.Errorf("wechat error: %d - %s", userResp.ErrCode, userResp.ErrMsg)
+	}
+
+	return &userResp.UserProfile, nil
+}
+
+// VerifyAccessToken 验证访问令牌
+func (u *IdentUser) VerifyAccessToken(accessToken, openID string) error {
+	url := fmt.Sprintf("https://api.weixin.qq.com/sns/auth?access_token=%s&openid=%s",
+		accessToken, openID)
+
+	resp, err := u.client.R().Get(url)
+	if err != nil {
+		return err
+	}
+
+	var result struct {
+		ErrCode int    `json:"errcode"`
+		ErrMsg  string `json:"errmsg"`
+	}
+
+	if err := json.Unmarshal(resp.Body(), &result); err != nil {
+		return err
+	}
+
+	if result.ErrCode != 0 {
+		return errors.New(result.ErrMsg)
+	}
+
+	return nil
+}
