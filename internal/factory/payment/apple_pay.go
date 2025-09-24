@@ -11,7 +11,6 @@ import (
 	"ohayo/pkg/feishu_msg"
 
 	"github.com/go-pay/gopay/apple"
-	_ "github.com/go-pay/gopay/mapple"
 	"github.com/golang-module/carbon/v2"
 	"github.com/gookit/config/v2"
 	"github.com/shopspring/decimal"

@@ -43,10 +43,9 @@ const (
 	OrderFixTypeManage = 2
 
 	// 支付方式
-	OrderPayTypeWxMappPay = consts.PayTypeWxMappPay // 微信小程序支付
-	OrderPayTypeWxWebPay  = consts.PayTypeWxWebPay  // 微信服务号支付
-	OrderPayTypeApple     = consts.PayTypeApple     // Apple Pay
-	OrderPayTypeGoogle    = consts.PayTypeGoogle    // Google Pay
+	OrderPayTypeWechat = consts.OrderPayTypeWechat // 微信服务号支付
+	OrderPayTypeApple  = consts.PayTypeApple       // Apple Pay
+	OrderPayTypeGoogle = consts.PayTypeGoogle      // Google Pay
 )
 
 const TableNamePaymentOrder = "payment_order"

@@ -75,7 +75,7 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 	return results, nil
 }
 
-// SignUpActivity
+// SignUpActivity 报名活动
 func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (int, error) {
 	var userSignUp model.UserSignUp
 	if err := s.db.Where("user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
@@ -103,10 +103,11 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (int
 // 获取预订单ID
 func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (int, error) {
 	timeNow := int(time.Now().Unix())
-	if userSignUp.PrepayID == 0 || userSignUp.CreateTime+int(config.Int64("wechat.pay_expire_time")) < timeNow {
+	expireTime := userSignUp.CreateTime + int(config.Int64("wechat.pay_expire_time"))
+	if userSignUp.PrepayID == 0 || expireTime < timeNow {
 		orderSn := uuid.New().String()
 		// 不存在或过期，创建新记录
-		prepayID, err := s.createPrepayID(userSignUp, orderSn, timeNow)
+		prepayID, err := s.createPrepayID(userSignUp, orderSn, timeNow+expireTime)
 		if err != nil {
 			return 0, err
 		}
