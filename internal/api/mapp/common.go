@@ -20,7 +20,7 @@ import (
 // @Param request body request.UploadPresignedUrlRequest true "预签名URL请求参数"
 // @Success 200 {object} resp.Response{data=response.UploadPresignedUrlResponse} "成功"
 // @Failure 400 {object} resp.Response "失败"
-// @Router /manage/common/upload-presigned-url [post]
+// @Router /common/upload_presigned_url [post]
 // @since 2025-06-03 11:03:34
 func UploadPresignedUrl(ctx *gin.Context) {
 	req := request.UploadPresignedUrlRequest{}

@@ -3,19 +3,18 @@ package aws
 import (
 	"context"
 	"fmt"
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/google/uuid"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/google/uuid"
 )
 
 const (
-	UploadSceneAiCharacterAvatar = 1
-	UploadSceneAiCharacterCover  = 2
-	UploadSceneUserAvatar        = 3
-	UploadSceneNotifyMsg         = 4 // 通知助手消息
+	UploadSceneUserProfile    = 1 // 用户个人信息图片
+	UploadSceneActivityBanner = 2 // 活动banner
 )
 
 var (
@@ -82,14 +81,10 @@ func (r *CloudflareR2) UploadPresignedUrl(fileExt string, uploadScene int) (stri
 	objectKey := fmt.Sprintf("%s.%s", uuid.New().String(), fileExt)
 
 	switch uploadScene {
-	case UploadSceneAiCharacterAvatar:
-		objectKey = "character_avatar/" + objectKey
-	case UploadSceneAiCharacterCover:
-		objectKey = "character_cover/" + objectKey
-	case UploadSceneUserAvatar:
-		objectKey = "user_avatar/" + objectKey
-	case UploadSceneNotifyMsg:
-		objectKey = "notify_msg/" + objectKey
+	case UploadSceneUserProfile:
+		objectKey = "user_profile/" + objectKey
+	case UploadSceneActivityBanner:
+		objectKey = "activity_banner/" + objectKey
 	default:
 		return "", "", fmt.Errorf("不允许的上传场景: %d", uploadScene)
 	}

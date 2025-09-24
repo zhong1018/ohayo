@@ -13,5 +13,5 @@ import (
 func UserRouter(group *gin.RouterGroup) {
 	userGroup := group.Group(`user`)
 	userGroup.POST(`logout`, mapp.Logout)
-	userGroup.GET(`submit_profile`, mapp.SubmitUserProfile)
+	userGroup.POST(`submit_profile`, mapp.SubmitUserProfile)
 }

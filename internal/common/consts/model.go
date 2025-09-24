@@ -29,6 +29,8 @@ const (
 	EquityTypeCoin = 1 // 代币
 
 	// 支付方式
-	PayTypeApple  = 1
-	PayTypeGoogle = 2
+	PayTypeWxMappPay = 1 //微信小程序支付
+	PayTypeWxWebPay  = 2 //微信服务号支付
+	PayTypeApple     = 3
+	PayTypeGoogle    = 4
 )

@@ -131,7 +131,7 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 
 	thirdUserService, err := NewThirdUserService(s.ctx)
 	if err != nil {
-		return userInfo, isNewUser, true, errors.New(fmt.Sprintf(`初始化第三方用户失败: %s`, err.Error()))
+		return userInfo, isNewUser, true, fmt.Errorf(`初始化第三方用户失败: %s`, err.Error())
 	}
 
 	var thirdUid string

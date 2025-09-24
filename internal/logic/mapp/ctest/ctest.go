@@ -90,6 +90,7 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 	// 组装返回数据
 	loginResp.Token = token
 	loginResp.UserId = userID
+	loginResp.IsSubmitProfile = userInfo.IsSubmitProfile
 	loginResp.Name = userInfo.Name
 	loginResp.IsNew = isNewUser
 	loginResp.CreateTime = userInfo.CreateTime

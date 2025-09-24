@@ -12,5 +12,6 @@ import (
 
 func CommonRouter(group *gin.RouterGroup) {
 	userGroup := group.Group(`common`)
-	userGroup.GET(`upload_presigned_url`, mapp.UploadPresignedUrl)
+	userGroup.POST(`upload_presigned_url`, mapp.UploadPresignedUrl)
 }
+

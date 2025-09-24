@@ -3,8 +3,10 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
+	_const "ohayo/internal/common/consts"
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
 
@@ -23,17 +25,22 @@ func NewUserProfileService(ctx context.Context, db *gorm.DB) *UserProfileService
 
 // SubmitUserProfile 提交个人信息
 func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) error {
+	user, err := NewUserService(s.ctx, s.db).GetUserById(req.UserId)
+	if err != nil {
+		return err
+	}
+	if user.IsSubmitProfile == _const.Yes {
+		return errors.New("个人信息已提交 请勿重复提交")
+	}
 	// todo 后续要加用户判断 提交过就不让提交了
 	imageStr, err := json.Marshal(req.Images)
 	if err != nil {
 		return err
 	}
 	timeNow := int(time.Now().Unix())
-	return s.db.Model(&model.UserProfile{}).Create(&model.UserProfile{
-		UserId:         req.UserId,
-		BirthYear:      req.BirthYear,
-		BirthMonth:     req.BirthMonth,
-		BirthDay:       req.BirthDay,
+	err = s.db.Model(&model.UserProfile{}).Create(&model.UserProfile{
+		UserID:         req.UserId,
+		Birth:          req.Birth,
 		Nickname:       req.Nickname,
 		Images:         string(imageStr),
 		Remark:         req.Remark,
@@ -47,4 +54,9 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		CreateTime:     timeNow,
 		UpdateTime:     timeNow,
 	}).Error
+	if err != nil {
+		return err
+	}
+
+	return s.db.Model(&model.User{}).Where("id = ?", req.UserId).Update("is_submit_profile", _const.Yes).Error
 }

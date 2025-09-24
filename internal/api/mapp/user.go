@@ -29,6 +29,7 @@ func SubmitUserProfile(ctx *gin.Context) {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
+	req.UserId = request.GetUserId(ctx)
 
 	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		logic := logic.NewUserProfileLogic(ctx, tx)

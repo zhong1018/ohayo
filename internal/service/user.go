@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	_const "ohayo/internal/common/consts"
 	"ohayo/internal/model"
 	"ohayo/internal/request"
 	"ohayo/pkg/utils"
@@ -268,18 +269,19 @@ func (s *UserService) addNewUser(countryId int, ip, deviceUDID, nickName, avatar
 	nowTimestamp := utils.UnixTs()
 
 	userModel := model.User{
-		Name:           nickName,
-		Status:         model.UserStatusNormal,
-		Udid:           deviceUDID,
-		UserType:       userType,
-		CountryID:      countryId,
-		RegisterIP:     ip,
-		RegisterTime:   nowTimestamp,
-		RegisterType:   registerType,
-		LastLoginIP:    "",
-		LastLoginTime:  0,
-		LastLoginType:  0,
-		DeactivateTime: 0,
+		Name:            nickName,
+		Status:          model.UserStatusNormal,
+		Udid:            deviceUDID,
+		UserType:        userType,
+		IsSubmitProfile: _const.No,
+		CountryID:       countryId,
+		RegisterIP:      ip,
+		RegisterTime:    nowTimestamp,
+		RegisterType:    registerType,
+		LastLoginIP:     "",
+		LastLoginTime:   0,
+		LastLoginType:   0,
+		DeactivateTime:  0,
 	}
 
 	// 插入创建数据
