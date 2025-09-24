@@ -2,11 +2,15 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"time"
 
 	"ohayo/internal/model"
 	request "ohayo/internal/request"
+	requestMapp "ohayo/internal/request/mapp"
 
+	"github.com/gookit/config/v2"
 	"gorm.io/gorm"
 )
 
@@ -68,4 +72,49 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 		return nil, err
 	}
 	return results, nil
+}
+
+// SignUpActivity
+func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (int, error) {
+	var userSignUp model.UserSignUp
+	if err := s.db.Where("user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// 不存在，创建新记录
+			userSignUp = model.UserSignUp{
+				UserID:     req.UserId,
+				ActivityID: req.ActivityId,
+				Status:     model.UserSignUpStatusUncompleted,
+			}
+			if err = s.db.Create(&userSignUp).Error; err != nil {
+				return 0, err
+			}
+		} else {
+				return 0, err
+		}
+	}
+	if userSignUp.Status == model.UserSignUpStatusCompleted {
+		return 0, errors.New("活动已报名")
+	}
+
+
+	return s.GetPrepayID(&userSignUp)
+}
+
+// 获取预订单ID
+func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (int, error) {
+	timeNow := int(time.Now().Unix())
+	if userSignUp.PrepayID == 0 || userSignUp.CreateTime + int(config.Int64("wechat.pay_expire_time")) < timeNow {
+		// 不存在或过期，创建新记录
+		prepayID, err := s.createPrepayID(userSignUp)
+		if err != nil {
+			return 0, err
+		}
+		userSignUp.PrepayID = prepayID
+		userSignUp.PrepayCreateTime = timeNow
+		if err = s.db.Save(userSignUp).Error; err != nil {
+			return 0, err
+		}
+	}
+
+	return userSignUp.PrepayID, nil
 }

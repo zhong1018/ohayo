@@ -37,8 +37,8 @@ func Login(ctx *gin.Context) {
 	headerReq, _ := ctx.Value("header").(request.HeaderManager)
 
 	// 加锁防止并发提交
-	cache.NewUserTokenCache(ctx).GetUserLoginLock(headerReq.DeviceUDID)
-	defer cache.NewUserTokenCache(ctx).DelUserLoginLock(headerReq.DeviceUDID)
+	cache.NewUserTokenCache(ctx).GetUserLoginLock(headerReq.Ip)
+	defer cache.NewUserTokenCache(ctx).DelUserLoginLock(headerReq.Ip)
 
 	// 开启事务
 	err := global.DB.Transaction(func(tx *gorm.DB) error {

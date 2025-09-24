@@ -14,4 +14,5 @@ func UserRouter(group *gin.RouterGroup) {
 	userGroup := group.Group(`user`)
 	userGroup.POST(`logout`, mapp.Logout)
 	userGroup.POST(`submit_profile`, mapp.SubmitUserProfile)
+	userGroup.GET(`sign_uped_activity_ids`, mapp.GetUserSignUpedActivityIds)
 }

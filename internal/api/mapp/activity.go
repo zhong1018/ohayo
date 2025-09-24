@@ -1,6 +1,7 @@
 package mapp
 
 import (
+	cache "ohayo/internal/cache/common"
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
 	logic "ohayo/internal/logic/mapp/activity"
@@ -9,6 +10,7 @@ import (
 	response "ohayo/internal/response/mapp"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // ListActivity godoc
@@ -36,4 +38,48 @@ func ListActivity(ctx *gin.Context) {
 	resp.OkWithData(ctx, response.ListActivityResp{
 		List: activityList,
 	})
+}
+
+// SignUpActivity godoc
+// @Summary 报名活动
+// @Description 报名活动接口
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Param data body request.SignUpActivityReq true "报名活动请求参数"
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/sign_up [post]
+// @since 2024-06-20 15:46:55
+func SignUpActivity(ctx *gin.Context) {
+	var req request.SignUpActivityReq
+	req.UserId = request.GetUserId(ctx)
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	// 加锁防止并发提交
+	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId, req.UserId)
+	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId, req.UserId)
+
+	var prepayID int
+	var err error
+	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := logic.NewActivityLogic(ctx, global.DB)
+		prepayID = logic.SignUpActivity(req)
+		if logic.HasError() {
+			return logic.Error
+		}
+
+		resp.OkWithData(ctx, response.SignUpActivityResp{
+			PrepayID: prepayID,
+		})
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
 }

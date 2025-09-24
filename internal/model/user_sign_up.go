@@ -2,14 +2,21 @@ package model
 
 import "gorm.io/plugin/soft_delete"
 
+const (
+	UserSignUpStatusUncompleted = 1 // 未完成
+	UserSignUpStatusCompleted   = 2 // 已完成
+)
+
 type UserSignUp struct {
-	ID            int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                               // 主键ID
-	UserID        int                   `gorm:"column:user_id;type:int;not null;index:idx_user_id,priority:1" json:"user_id"`             // 用户ID
-	ActivityID    int                   `gorm:"column:activity_id;type:int;not null;index:idx_activity_id,priority:1" json:"activity_id"` // 活动ID
-	LastPaymentId int                   `gorm:"column:last_payment_id;type:int;not null;default 0" json:"last_payment_id"`                // 最后一次支付订单ID
-	Status        int                   `gorm:"column:status;type:tinyint;not null;default 0" json:"status"`                              // 报名状态 1.未完成（等待支付完成） 2.已完成
-	StatusTime    int                   `gorm:"column:status_time;type:int;not null;default 0" json:"status_time"`                        // 报名状态更新时间
-	CreateTime    int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`                   // 创建时间
-	UpdateTime    int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`                   // 更新时间
-	DeleteTime    soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                                 // 删除时间
+	ID               int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                               // 主键ID
+	UserID           int                   `gorm:"column:user_id;type:int;not null;index:idx_user_id,priority:1" json:"user_id"`             // 用户ID
+	ActivityID       int                   `gorm:"column:activity_id;type:int;not null;index:idx_activity_id,priority:1" json:"activity_id"` // 活动ID
+	PrepayID         int                   `gorm:"column:prepay_id;type:int;not null;default 0" json:"prepay_id"`                            // 预订单ID
+	PrepayCreateTime int                   `gorm:"column:prepay_create_time;type:int;not null;default 0" json:"prepay_create_time"`          // 预订单创建时间
+	OrderSn          string                `gorm:"column:order_sn;type:varchar(255);not null;default ''" json:"order_sn"`                    // 订单号 每次预订单生成的时候重新生成
+	Status           int                   `gorm:"column:status;type:tinyint;not null;default 0" json:"status"`                              // 报名状态 1.未完成（等待支付完成） 2.已完成
+	StatusTime       int                   `gorm:"column:status_time;type:int;not null;default 0" json:"status_time"`                        // 报名状态更新时间
+	CreateTime       int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`                   // 创建时间
+	UpdateTime       int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`                   // 更新时间
+	DeleteTime       soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                                 // 删除时间
 }

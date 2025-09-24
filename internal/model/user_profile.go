@@ -10,7 +10,6 @@ type UserProfile struct {
 	UserID         int                   `gorm:"column:user_id;type:int;not null;index:idx_user_id,priority:1" json:"user_id"`  // 用户ID
 	Nickname       string                `gorm:"column:nickname;type:varchar(255);not null;default ''" json:"nickname"`         // 昵称
 	Birth          int                   `gorm:"column:birth;type:int;not null;default 0" json:"birth"`                         // 生日时间戳
-	BirthDay       int                   `gorm:"column:birth_day;type:tinyint;not null;default 0" json:"birth_day"`             // 出生日期
 	EducationLevel int                   `gorm:"column:education_level;type:tinyint;not null;default 0" json:"education_level"` // 学历 大学本科 2.硕士 3.博士 4.其他
 	Gender         int                   `gorm:"column:gender;type:tinyint;not null;default 0" json:"gender"`                   // 性别 1.男 2.女
 	FindGender     int                   `gorm:"column:find_gender;type:tinyint;not null;default 0" json:"find_gender"`         // 寻找的性别 1.男 2.女

@@ -35,10 +35,16 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*model.Act
 	})
 }
 
-// // SignUpActivity
-// // @Description: 报名活动
-// // @since 2024-09-12 18:44:28
-// func (l *ActivityLogic) SignUpActivity(req *request.SignUpActivityReq) error {
-// 	// 暂时支付功能还没接
-// 	return service.NewActivityService(l.ctx, l.db).SignUpActivity(req)
-// }
+// SignUpActivity
+// @Description: 报名活动
+// @since 2024-09-12 18:44:28
+func (l *ActivityLogic) SignUpActivity(req request.SignUpActivityReq) int {
+	// 暂时支付功能还没接
+	prepayID, err := service.NewActivityService(l.ctx, l.db).SignUpActivity(req)
+	if err != nil {
+		l.AddError(err)
+		return 0
+	}
+
+	return prepayID
+}
