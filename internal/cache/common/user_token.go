@@ -14,9 +14,9 @@ type UserToken struct {
 	BaseCache
 }
 
-const UserTokenTypeMiniApp = "mapp"
+const UserTokenTypeMiniApp = "wx_mapp"
 const UserTokenTypeApp = "app"
-const UserTokenTypeWeb = "web"
+const UserTokenTypeWxWeb = "wx_web"
 
 // NewUserTokenCache
 // @Description:

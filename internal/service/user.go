@@ -258,7 +258,7 @@ func (s *UserService) upgradeGuestUser(user *model.User, countryId int, ip, nick
 // @return *model.User
 // @return error
 // @since 2025-05-07 17:51:59
-func (s *UserService) addNewUser(countryId int, ip, deviceUDID, nickName, avatar string, registerType, clientType int) (*model.User, error) {
+func (s *UserService) addNewUser(countryId int, ip, deviceUDID, nickName, avatar string, registerType int) (*model.User, error) {
 
 	userType := model.UserTypeGuest
 	if registerType != 0 {
@@ -271,7 +271,6 @@ func (s *UserService) addNewUser(countryId int, ip, deviceUDID, nickName, avatar
 		Name:           nickName,
 		Status:         model.UserStatusNormal,
 		Udid:           deviceUDID,
-		ClientType:     clientType,
 		UserType:       userType,
 		CountryID:      countryId,
 		RegisterIP:     ip,
@@ -323,7 +322,7 @@ func (s *UserService) uploadThirdAvatar(userId int, avatar string) {
 }
 
 // AddRegisterUser 新增注册用户
-func (s *UserService) AddRegisterUser(countryCode, ip, deviceUDID, nickName, avatar, loginName, loginPassword string, registerType int, thirdTokenUid string, clientType int) (*model.User, bool, error) {
+func (s *UserService) AddRegisterUser(countryCode, ip, deviceUDID, nickName, avatar, loginName, loginPassword string, registerType int, thirdTokenUid string) (*model.User, bool, error) {
 
 	var userId int
 	var isNewUser bool
@@ -353,7 +352,7 @@ func (s *UserService) AddRegisterUser(countryCode, ip, deviceUDID, nickName, ava
 			return userInfo, isNewUser, err
 		}
 	} else {
-		userInfo, err = s.addNewUser(countryId, ip, deviceUDID, nickName, avatar, registerType, clientType)
+		userInfo, err = s.addNewUser(countryId, ip, deviceUDID, nickName, avatar, registerType)
 		if err != nil {
 			return userInfo, isNewUser, err
 		}

@@ -105,16 +105,16 @@ func (s *UserAuthService) AuthJwtEncode(userId int, isLoginUser bool, salt strin
 // @Description: 用户登录参数
 // @since 2024-11-21 20:09:23
 type UserLoginArgs struct {
-	AppPackageName  string
-	AppVersion      string
-	IpCountry       string
-	Ip              string
-	DeviceUDID      string
-	LoginType       int
-	ThirdToken      string
-	WxCode          string
-	ClientType      int
-	UserAgent       string
+	AppPackageName string
+	AppVersion     string
+	IpCountry      string
+	Ip             string
+	DeviceUDID     string
+	LoginType      int
+	ThirdToken     string
+	WxCode         string
+	ClientType     int
+	UserAgent      string
 }
 
 // UserLogin
@@ -137,7 +137,8 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 	var thirdUid string
 	thirdUser := &ThirdUserInfo{}
 
-	if loginType == model.LoginTypeWxMiniApp {
+	switch loginType {
+	case model.LoginTypeWxMiniApp:
 		// 使用微信小程序code进行登录
 		if loginArgs.WxCode == "" {
 			return userInfo, isNewUser, true, errors.New("微信小程序code不能为空")
@@ -157,7 +158,7 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 
 		thirdUid = thirdUser.UserId
 		// 微信服务号登录
-	} else if loginType == model.LoginTypeWxWeb {
+	case model.LoginTypeWxWeb:
 		// 如果有授权码先颁布令牌
 		if loginArgs.WxCode != "" {
 			thirdToken, err = thirdUserService.IssetWxToken(loginArgs.WxCode)
@@ -173,6 +174,8 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 		}
 
 		thirdUid = thirdUser.UserId
+	default:
+		return userInfo, isNewUser, true, errors.New("登录方式错误")
 	}
 
 	userService := NewUserService(s.ctx, s.db)
@@ -196,7 +199,6 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 			"",
 			loginType,
 			thirdUser.UserId,
-			loginArgs.ClientType,
 		)
 		if err != nil {
 			return userInfo, isNewUser, true, errors.New(`注册用户写入数据失败`)
@@ -207,7 +209,6 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 	if userInfo.Status != model.UserStatusNormal {
 		return userInfo, isNewUser, false, errors.New(`账号已禁用`)
 	}
-
 
 	// 更新用户登录数据
 	updateData := map[string]interface{}{

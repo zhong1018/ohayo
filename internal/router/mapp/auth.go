@@ -11,10 +11,7 @@ import (
 // @Date: 2024/11/63 16:40
 
 func AuthRouter(group *gin.RouterGroup) {
-	group.POST(`login`, mapp.Login)
-	group.POST(`logout`, mapp.Logout)
+	authGroup := group.Group(`auth`)
 
-	// 授权相关 后面加
-	group.GET(`get_oauth_url`, mapp.GetOAuthUrl)
-	group.GET(`get_code`, mapp.GetCode)
+	authGroup.POST(`login`, mapp.Login)
 }

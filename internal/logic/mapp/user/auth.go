@@ -72,7 +72,7 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	switch loginArgs.LoginType {
 	case model.LoginTypeWxWeb:
 		jwtKey = "token_jwt_salt.wx_web"
-		tokenType = cache.UserTokenTypeWeb
+		tokenType = cache.UserTokenTypeWxWeb
 	case model.LoginTypeWxMiniApp:
 		jwtKey = "token_jwt_salt.wx_mapp"
 		tokenType = cache.UserTokenTypeMiniApp
@@ -82,7 +82,7 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	jwtSalt := config.String(jwtKey, "")
 	token, err := service.NewUserAuthService(l.ctx, l.db).AuthJwtEncode(userID, true, jwtSalt)
 	if err != nil {
-		l.SetSysError(errors.New(fmt.Sprintf("生成用户Token失败: %s", err.Error())))
+		l.SetSysError(fmt.Errorf("生成用户Token失败: %s", err.Error()))
 		return loginResp
 	}
 

@@ -29,7 +29,7 @@ fi
 SWAG_CMD=~/go/bin/swag
 
 # 创建docs目录（如果不存在）
-mkdir -p ./mapp
+mkdir -p ./app
 mkdir -p ./mapp
 mkdir -p ./web
 mkdir -p ./manage
@@ -83,12 +83,13 @@ case $MODULE in
     "app")
         echo "生成App模块的Swagger文档..."
         create_or_move_swagger_file "app"
-        cd $PROJECT_ROOT/internal/api/mapp && $SWAG_CMD init --generalInfo="../../../docs/mapp/swagger.go" --dir="./,../../model,../../request,../../request/mapp,../../response/mapp,../../common/resp" --output="../../../docs/mapp" --outputTypes=json
+        cd $PROJECT_ROOT/internal/api/mapp && $SWAG_CMD init --generalInfo="../../../docs/mapp/swagger.go" --dir="./,../../model,../../request,../../request/mapp,../../response/app,../../common/resp" --output="../../../docs/mapp" --outputTypes=json
         ;;
     "mapp")
         echo "生成MiniApp模块的Swagger文档..."
         create_or_move_swagger_file "mapp"
         cd $PROJECT_ROOT/internal/api/mapp && $SWAG_CMD init --generalInfo="../../../docs/mapp/swagger.go" --dir="./,../../model,../../request,../../request/mapp,../../response/mapp,../../common/resp" --output="../../../docs/mapp" --outputTypes=json
+        ;;
     "web")
         echo "生成Web模块的Swagger文档..."
         create_or_move_swagger_file "web"

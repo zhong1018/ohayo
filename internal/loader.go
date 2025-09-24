@@ -48,14 +48,17 @@ func initRouter(ctx *cli.Context) *router.Router {
 
 	switch ctx.String(`g`) {
 	case `mapp`:
+		r.Router.Use(middleware.Cors(), middleware.AppBaseMiddleware())
 		// 对外开放接口
-		// r.IncludeRouter(`/`,
-		// 	app.CallbackRouter,
-		// )
-
-		r.Router.Use(middleware.AppBaseMiddleware())
 		r.IncludeRouter(`/`,
 			mapp.AuthRouter,
+			mapp.CTestRouter,
+		)
+		r.Router.Use(middleware.UserAuthMiddleware())
+		r.IncludeRouter(`/`,
+			mapp.UserRouter,
+			mapp.ActivityRouter,
+			mapp.CommonRouter,
 		)
 	}
 

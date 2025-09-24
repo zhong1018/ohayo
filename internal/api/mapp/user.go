@@ -15,13 +15,13 @@ import (
 // SubmitUserProfile godoc
 // @Summary 提交个人信息
 // @Description 提交用户个人信息接口
-// @Tags 用户认证
+// @Tags 用户相关接口
 // @Accept json
 // @Produce json
-// @Param data body request.SubmitProfileReq true "提交个人信息请求参数"
+// @Param data body mapp.SubmitProfileReq true "提交个人信息请求参数"
 // @Success 200 {object} resp.Response "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /auth/submit-profile [post]
+// @Router /user/submit_profile [post]
 // @since 2024-06-20 15:46:55
 func SubmitUserProfile(ctx *gin.Context) {
 	var req request.SubmitProfileReq
@@ -31,8 +31,8 @@ func SubmitUserProfile(ctx *gin.Context) {
 	}
 
 	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		lg := logic.NewUserProfileLogic(ctx, tx)
-		err := lg.SubmitUserProfile(&req)
+		logic := logic.NewUserProfileLogic(ctx, tx)
+		err := logic.SubmitUserProfile(&req)
 		if err != nil {
 			return err
 		}

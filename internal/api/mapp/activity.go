@@ -18,7 +18,7 @@ import (
 // @Accept json
 // @Produce json
 // @Param data body request.ListActivityReq true "活动列表请求参数"
-// @Success 200 {object} resp.Response{data=request.ListActivityResp} "成功"
+// @Success 200 {object} resp.Response{data=response.ListActivityResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /activity/list [post]
 // @since 2024-06-20 15:46:55

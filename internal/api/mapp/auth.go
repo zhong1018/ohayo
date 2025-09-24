@@ -1,7 +1,6 @@
 package mapp
 
 import (
-	"fmt"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
 
@@ -64,28 +63,15 @@ func Login(ctx *gin.Context) {
 // Logout godoc
 // @Summary 退出登录
 // @Description 退出登录接口
-// @Tags 用户认证
+// @Tags 用户相关接口
 // @Accept json
 // @Produce json
-// @Param Authorization header string true "用户令牌"
 // @Success 200 {object} resp.Response "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /auth/logout [post]
+// @Router /user/logout [post]
 // @since 2024-06-20 15:46:48
 func Logout(ctx *gin.Context) {
 	user.NewAuthLogic(ctx, global.DB).Logout(request.GetUserId(ctx))
 
-	resp.Ok(ctx)
-}
-
-// 获取链接
-func GetOAuthUrl(ctx *gin.Context) {
-	url := user.NewAuthLogic(ctx, global.DB).GetOAuthUrl()
-
-	resp.OkWithData(ctx, url)
-}
-
-func GetCode(ctx *gin.Context) {
-	fmt.Println("GetCode", ctx.Query("code"))
 	resp.Ok(ctx)
 }
