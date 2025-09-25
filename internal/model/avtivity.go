@@ -17,10 +17,10 @@ type Activity struct {
 	ManPriceJp   float64               `gorm:"column:man_price_jp;type:decimal(10,2);not null;default:0.00;comment:男生报名费用（日元）" json:"man_price_jp"`     // 男生报名费用（日元）
 	WomanPrice   float64               `gorm:"column:woman_price;type:decimal(10,2);not null;default:0.00;comment:女生报名费用" json:"woman_price"`           // 女生报名费用
 	WomanPriceJp float64               `gorm:"column:woman_price_jp;type:decimal(10,2);not null;default:0.00;comment:女生报名费用（日元）" json:"woman_price_jp"` // 女生报名费用（日元）
-	StartTime    int64                 `gorm:"column:start_time;type:int(11);not null;default 0;comment:活动开始时间" json:"-"`                               // 活动开始时间
-	EndTime      int64                 `gorm:"column:end_time;type:int(11);not null;default 0;;comment:活动结束时间" json:"-"`                                // 活动结束时间
-	CreateTime   int                   `gorm:"column:create_time;type:int(11);not null;default 0;autoCreateTime" json:"-"`                              // 创建时间
-	UpdateTime   int                   `gorm:"column:update_time;type:int(11);not null;default 0;autoUpdateTime" json:"-"`                              // 更新时间
+	StartTime    int64                 `gorm:"column:start_time;type:int(11);not null;default 0;comment:活动开始时间" json:"start_time"`                               // 活动开始时间
+	EndTime      int64                 `gorm:"column:end_time;type:int(11);not null;default 0;;comment:活动结束时间" json:"end_time"`                                // 活动结束时间
+	CreateTime   int                   `gorm:"column:create_time;type:int(11);not null;default 0;autoCreateTime" json:"create_time"`                              // 创建时间
+	UpdateTime   int                   `gorm:"column:update_time;type:int(11);not null;default 0;autoUpdateTime" json:"update_time"`                              // 更新时间
 	DeleteTime   soft_delete.DeletedAt `gorm:"column:delete_time;type:int(11);not null;default 0;" json:"-"`                                            // 删除时间
 }
 

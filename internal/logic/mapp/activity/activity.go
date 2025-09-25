@@ -5,8 +5,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
+	response "ohayo/internal/response/mapp"
 	"ohayo/internal/service"
 )
 
@@ -29,10 +29,35 @@ func NewActivityLogic(ctx context.Context, db *gorm.DB) *ActivityLogic {
 	return &ActivityLogic{BaseLogic{ctx: ctx, db: db}}
 }
 
-func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*model.Activity, error) {
-	return service.NewActivityService(l.ctx, l.db).List(&service.ActivitySearchParam{
+func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.ActivityItem, error) {
+	list, err := service.NewActivityService(l.ctx, l.db).List(&service.ActivitySearchParam{
 		PageReq: &req.PageReq,
 	})
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+
+	var respList []*response.ActivityItem
+	for _, item := range list {
+		respList = append(respList, &response.ActivityItem{
+			ID:           item.ID,
+			Title:        item.Title,
+			Location:     item.Location,
+			Desc:         item.Desc,
+			Status:       item.Status,
+			SignUpLimit:  item.SignUpLimit,
+			SignUpCount:  item.SignUpCount,
+			BannerImg:    item.BannerImg,
+			ManPrice:     item.ManPrice,
+			ManPriceJp:   item.ManPriceJp,
+			WomanPrice:   item.WomanPrice,
+			WomanPriceJp: item.WomanPriceJp,
+			StartTime:    item.StartTime,
+			EndTime:      item.EndTime,
+		})
+	}
+	return respList, nil
 }
 
 // SignUpActivity
