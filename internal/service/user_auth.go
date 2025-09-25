@@ -134,7 +134,7 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 		return userInfo, isNewUser, true, fmt.Errorf(`初始化第三方用户失败: %s`, err.Error())
 	}
 
-	var thirdUid string
+	var thirdUid, openId string
 	thirdUser := &ThirdUserInfo{}
 
 	switch loginType {
@@ -161,14 +161,16 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 	case model.LoginTypeWxWeb:
 		// 如果有授权码先颁布令牌
 		if loginArgs.WxCode != "" {
-			thirdToken, err = thirdUserService.IssetWxToken(loginArgs.WxCode)
+			tokenResp, err := thirdUserService.IssetWxToken(loginArgs.WxCode)
 			if err != nil {
 				return userInfo, isNewUser, true, err
 			}
+			thirdToken = tokenResp.AccessToken
+			openId = tokenResp.OpenID
 		}
 
 		// 获取第三方用户信息
-		thirdUser, err = thirdUserService.GetWxUserByToken(thirdToken, "")
+		thirdUser, err = thirdUserService.GetWxUserByToken(thirdToken, openId)
 		if err != nil {
 			return userInfo, isNewUser, true, err
 		}

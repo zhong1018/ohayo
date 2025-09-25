@@ -52,14 +52,14 @@ func (s *ThirdUserService) GetWxAuthUrl(state string) string {
 }
 
 // IssetWxToken 微信颁布Token
-func (s *ThirdUserService) IssetWxToken(code string) (string, error) {
+func (s *ThirdUserService) IssetWxToken(code string) (*wechat.TokenResponse, error) {
 	// 颁布token
 	userToken, err := s.wxIdent.GetAccessToken(code)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	return userToken.AccessToken, nil
+	return userToken, nil
 }
 
 // GetWxUserByToken 通过token获取微信用户
