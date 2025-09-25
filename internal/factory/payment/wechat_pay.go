@@ -37,7 +37,7 @@ var wechatPayOnce sync.Once
 var wxConfig = WechatPayConfig{}
 
 // NewWechatPay 创建微信支付客户端
-func NewWechatPay(packageName string) (*WechatPay, error) {
+func NewWechatPay() (*WechatPay, error) {
 	// 初始化配置
 	wechatPayOnce.Do(func() {
 		err := config.BindStruct("wechat_pay", &wxConfig)
@@ -58,7 +58,7 @@ func NewWechatPay(packageName string) (*WechatPay, error) {
 }
 
 // CreateJsapiOrder 创建JSAPI支付订单
-func (wp *WechatPay) CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrderInfo) (*wechat.PrepayRsp, error) {
+func (wp *WechatPay) CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrderInfo) (string, error) {
 	// 创建JSAPI下单参数
 	bm := make(gopay.BodyMap)
 	bm.Set("appid", wp.Config.AppID)
@@ -91,8 +91,12 @@ func (wp *WechatPay) CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrde
 
 	// 调用微信支付JSAPI下单接口
 	wxRsp, err := wp.Client.V3TransactionJsapi(ctx, bm)
+	if err != nil {
+		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %+v, ErrorMsg: %+v`, orderInfo, err))
+		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %w", err)
+	}
 
-	return wxRsp, err
+	return wxRsp.Response.PrepayId, err
 }
 
 // ParseNotify 解析支付结果通知
@@ -120,7 +124,6 @@ func (wp *WechatPay) CheckPayment(orderInfo ThirdOrderInfo) (isSuccess bool, pay
 	bm.Set("mchid", wp.Config.MchID)
 	wxRsp, err := wp.Client.V3TransactionQueryOrder(ctx, wechat.OutTradeNo, orderInfo.TransactionId)
 	if err != nil {
-		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付查询接口失败, orderInfo: %+v, ErrorMsg: %+v`, orderInfo, err))
 		return false, paymentInfo, errors.New(`请求微信支付接口失败`)
 	}
 
@@ -160,4 +163,37 @@ func (wp *WechatPay) EnsureConsumeProduct(orderInfo ThirdOrderInfo) error {
 func (wp *WechatPay) AckSubscribeProduct(orderInfo ThirdOrderInfo) error {
 	// 微信支付不支持订阅
 	return nil
+}
+
+func (wp *WechatPay) LookUpOrder(orderId string) (isValid bool, paymentList []*PaymentInfo, err error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	// 使用微信支付订单查询接口
+	bm := make(gopay.BodyMap)
+	bm.Set("mchid", wp.Config.MchID)
+	wxRsp, err := wp.Client.V3TransactionQueryOrder(ctx, wechat.OutTradeNo, orderId)
+	if err != nil {
+		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付查询接口失败, orderId: %s, ErrorMsg: %+v`, orderId, err))
+		return false, nil, errors.New(`请求微信支付接口失败`)
+	}
+
+	// 检查支付状态
+	isValid = wxRsp.Response.TradeState == "SUCCESS"
+
+	// 提取支付信息
+	if isValid {
+		paymentList = []*PaymentInfo{
+			{
+				UserId:        wxRsp.Response.Payer.Openid, // 假设开发者载荷中包含用户ID
+				Currency:      wxRsp.Response.Amount.Currency,
+				Price:         float64(wxRsp.Response.Amount.Total) / 100, // 转换为元
+				PurchaseDate:  utils.DateTimeToTs(wxRsp.Response.SuccessTime),
+				PaymentSource: model.OrderPayTypeWechat,
+				TransactionId: wxRsp.Response.TransactionId,
+			},
+		}
+	}
+
+	return isValid, paymentList, nil
 }

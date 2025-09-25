@@ -47,9 +47,10 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	userAuthService := service.NewUserAuthService(l.ctx, l.db)
 
 	loginArgs := service.UserLoginArgs{
-		IpCountry:  header.IpCountry,
-		Ip:         header.Ip,
-		DeviceUDID: header.DeviceUDID,
+		IpCountry: header.IpCountry,
+		Ip:        header.Ip,
+		// DeviceUDID: header.DeviceUDID,
+		DeviceUDID: loginInfo.WxCode,
 		LoginType:  loginInfo.LoginType,
 		WxCode:     loginInfo.WxCode,
 		ClientType: header.ClientType,

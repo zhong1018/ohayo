@@ -41,9 +41,10 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 	userAuthService := service.NewCTestService(l.ctx, l.db)
 
 	loginArgs := service.UserLoginArgs{
-		IpCountry:  header.IpCountry,
-		Ip:         header.Ip,
-		DeviceUDID: header.DeviceUDID,
+		IpCountry: header.IpCountry,
+		Ip:        header.Ip,
+		// DeviceUDID: header.DeviceUDID,
+		DeviceUDID: req.WxCode,
 		LoginType:  req.LoginType,
 		WxCode:     req.WxCode,
 		ClientType: header.ClientType,

@@ -23,7 +23,7 @@ type ActivityLogic struct {
 // NewUserProfileLogic
 // @Description:
 // @param db
-// @return *UserProfileLogic
+// @return *ActivityLogic
 // @since 2024-05-23 18:03:32
 func NewActivityLogic(ctx context.Context, db *gorm.DB) *ActivityLogic {
 	return &ActivityLogic{BaseLogic{ctx: ctx, db: db}}
@@ -38,12 +38,13 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*model.Act
 // SignUpActivity
 // @Description: 报名活动
 // @since 2024-09-12 18:44:28
-func (l *ActivityLogic) SignUpActivity(req request.SignUpActivityReq) int {
+func (l *ActivityLogic) SignUpActivity(req request.SignUpActivityReq) string {
 	// 暂时支付功能还没接
-	prepayID, err := service.NewActivityService(l.ctx, l.db).SignUpActivity(req)
+	sr := service.NewActivityService(l.ctx, l.db)
+	prepayID, err := sr.SignUpActivity(req)
 	if err != nil {
 		l.AddError(err)
-		return 0
+		return ""
 	}
 
 	return prepayID

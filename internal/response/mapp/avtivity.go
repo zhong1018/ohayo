@@ -11,5 +11,5 @@ type ListActivityResp struct {
 }
 
 type SignUpActivityResp struct {
-	PrepayID int `json:"prepay_id"`
+	PrepayID string `json:"prepay_id"` // 预订单id
 }

@@ -1,7 +1,7 @@
 package payment
 
 import (
-	"errors"
+	"context"
 	"fmt"
 
 	"ohayo/internal/common/consts"
@@ -50,19 +50,18 @@ type Pay interface {
 	EnsureConsumeProduct(orderInfo ThirdOrderInfo) error
 	AckSubscribeProduct(orderInfo ThirdOrderInfo) error
 	LookUpOrder(orderId string) (isValid bool, paymentList []*PaymentInfo, err error)
+	CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrderInfo) (prepayId string, err error)
 }
 
 // NewPayFactory
 // @Description:
 // @param platform
 // @since 2024-05-15 15:36:23
-func NewPayFactory(payType int, packageName string) (Pay, error) {
+func NewPayFactory(payType int) (Pay, error) {
 	switch payType {
-	case consts.PayTypeApple:
-		return NewApplePay(packageName)
-	case consts.PayTypeGoogle:
-		return NewGooglePay(packageName)
+	case consts.OrderPayTypeWechat:
+		return NewWechatPay()
 	}
 
-	return nil, errors.New(fmt.Sprintf("支付方式错误:%d", payType))
+	return nil, fmt.Errorf("支付方式错误:%d", payType)
 }

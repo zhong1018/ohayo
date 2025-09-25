@@ -4,6 +4,11 @@ import "gorm.io/plugin/soft_delete"
 
 const TableNameUserProfile = "user_profile"
 
+const (
+	UserProfileGenderMale   = 1 // 男
+	UserProfileGenderFemale = 2 // 女
+)
+
 // UserProfile mapped from table <user_profile>
 type UserProfile struct {
 	ID             int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                    // 主键ID

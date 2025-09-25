@@ -63,7 +63,7 @@ func SignUpActivity(ctx *gin.Context) {
 	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId, req.UserId)
 	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId, req.UserId)
 
-	var prepayID int
+	var prepayID string
 	var err error
 	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		logic := logic.NewActivityLogic(ctx, global.DB)
