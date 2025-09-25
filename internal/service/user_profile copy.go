@@ -24,3 +24,8 @@ func (s *UserSignUpService) GetUserSignUpedActivityIds(userId int) []int {
 	s.db.Model(&model.UserSignUp{}).Where("user_id = ? and status", userId, model.UserSignUpStatusCompleted).Pluck("activity_id", &activityIds)
 	return activityIds
 }
+
+// UpdateSignUpStatus
+func (s *UserSignUpService) UpdateSignUpStatus(userId int, activityId int, status int) error {
+	return s.db.Model(&model.UserSignUp{}).Where("user_id = ? and activity_id = ?", userId, activityId).Update("status", status).Error
+}

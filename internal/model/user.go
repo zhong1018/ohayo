@@ -27,6 +27,7 @@ const TableNameUser = "user"
 type User struct {
 	ID              int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                 // 主键ID
 	Name            string                `gorm:"column:name;type:varchar(255);not null" json:"name"`                         // 用户姓名
+	Gender          int                   `gorm:"column:gender;type:tinyint;not null;default 0" json:"gender"`                // 性别 1.男 2.女
 	Udid            string                `gorm:"column:udid;type:varchar(255);not null" json:"udid"`                         // 设备唯一标识
 	UserType        int                   `gorm:"column:user_type;type:tinyint;not null" json:"user_type"`                    // 用户类型 1访客用户 2注册用户
 	IsSubmitProfile int                   `gorm:"column:is_submit_profile;type:tinyint;not null" json:"is_submit_profile"`    // 是否已经上传过个人资料 1.是 2.否

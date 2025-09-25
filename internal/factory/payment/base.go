@@ -2,9 +2,13 @@ package payment
 
 import (
 	"context"
+	"crypto/rsa"
 	"fmt"
+	"net/http"
 
 	"ohayo/internal/common/consts"
+
+	wechat "github.com/go-pay/gopay/wechat/v3"
 )
 
 /**
@@ -51,6 +55,9 @@ type Pay interface {
 	AckSubscribeProduct(orderInfo ThirdOrderInfo) error
 	LookUpOrder(orderId string) (isValid bool, paymentList []*PaymentInfo, err error)
 	CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrderInfo) (prepayId string, err error)
+	ParseNotify(ctx context.Context, req *http.Request) (notifyReq *wechat.V3NotifyReq, err error)
+	WxPublicKeyMap() map[string]*rsa.PublicKey
+	GetWechatPayConfig() WechatPayConfig
 }
 
 // NewPayFactory

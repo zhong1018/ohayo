@@ -118,11 +118,7 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 			return "", err
 		}
 		var price int
-		var userProfile model.UserProfile
-		if err := s.db.Where("user_id = ?", userSignUp.UserID).First(&userProfile).Error; err != nil {
-			return "", err
-		}
-		if userProfile.Gender == model.UserProfileGenderMale {
+		if userSignUp.User.Gender == model.UserProfileGenderMale {
 			price = int(userSignUp.Activity.ManPrice)
 		} else {
 			price = int(userSignUp.Activity.WomanPrice)
@@ -146,4 +142,9 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 	}
 
 	return userSignUp.PrepayID, nil
+}
+
+// AddSignUpNum 活动报名人数+1
+func (s *ActivityService) AddSignUpNum(activityId int, num int) error {
+	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update("sign_up_num", gorm.Expr("sign_up_num + ?", num)).Error
 }

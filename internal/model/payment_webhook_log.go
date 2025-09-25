@@ -8,6 +8,7 @@ import (
 
 const (
 	// 回调来源
+	WebHookCallbackSourceWeChat = _const.OrderPayTypeWechat // WeChat
 	WebHookCallbackSourceApple  = _const.PayTypeApple  // Apple
 	WebHookCallbackSourceGoogle = _const.PayTypeGoogle // Google
 )

@@ -26,7 +26,7 @@ const (
 	PlatformWeb     = 3
 
 	// 权益类型
-	EquityTypeCoin = 1 // 代币
+	EquityTypeSignUp = 1 // 报名
 
 	// 支付方式
 	OrderPayTypeWechat = 1 //微信支付

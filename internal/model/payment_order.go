@@ -21,7 +21,7 @@ const (
 	OrderStatusCancel     = 5
 
 	// 订单类型
-	OrderTypeCoin = consts.EquityTypeCoin // 购买代币
+	OrderTypeActivitySignUp = consts.EquityTypeSignUp // 活动报名
 
 	// 订单支付状态
 	OrderPayStatusWait    = 1 // 待支付
@@ -43,7 +43,7 @@ const (
 	OrderFixTypeManage = 2
 
 	// 支付方式
-	OrderPayTypeWechat = consts.OrderPayTypeWechat // 微信服务号支付
+	OrderPayTypeWechat = consts.OrderPayTypeWechat // 微信支付
 	OrderPayTypeApple  = consts.PayTypeApple       // Apple Pay
 	OrderPayTypeGoogle = consts.PayTypeGoogle      // Google Pay
 )
@@ -63,12 +63,12 @@ type PaymentOrder struct {
 	TransactionID         string                `gorm:"column:transaction_id;type:varchar(100);not null;index:idx_app_transaction_id,priority:2;comment:支付平台交易ID" json:"transaction_id"`
 	OriginalTransactionID string                `gorm:"column:original_transaction_id;type:varchar(100);not null;index:idx_app_original_transaction_id,priority:2;comment:原始交易ID" json:"original_transaction_id"`
 	ThirdToken            string                `gorm:"column:third_token;type:varchar(300);not null;comment:第三方purchase token" json:"third_token"`
-	OrderType             int                   `gorm:"column:order_type;type:tinyint;not null;comment:订单类型 1代币" json:"order_type"`
+	OrderType             int                   `gorm:"column:order_type;type:tinyint;not null;comment:订单类型 1.活动报名" json:"order_type"`
 	OrderStatus           int                   `gorm:"column:order_status;type:tinyint;not null;comment:订单状态 1待处理 2处理回调中 3处理成功 4处理失败 5取消订单" json:"order_status"`
 	OrderStatusTime       int                   `gorm:"column:order_status_time;type:int;not null;comment:状态更新时间" json:"order_status_time"`
 	OrderCurrency         string                `gorm:"column:order_currency;type:varchar(10);not null;comment:订单币种" json:"order_currency"`
 	OrderAmount           float64               `gorm:"column:order_amount;type:decimal(10,2);not null;default:0.00;comment:订单金额" json:"order_amount"`
-	PayType               int                   `gorm:"column:pay_type;type:tinyint;not null;comment:支付方式 1微信小程序支付 2微信服务号支付 3Apple Pay 4Google Pay" json:"pay_type"`
+	PayType               int                   `gorm:"column:pay_type;type:tinyint;not null;comment:支付方式 1微信支付 2Apple Pay 3Google Pay" json:"pay_type"`
 	PayCurrency           string                `gorm:"column:pay_currency;type:varchar(10);not null;comment:支付币种" json:"pay_currency"`
 	PayAmount             float64               `gorm:"column:pay_amount;type:decimal(10,2);not null;default:0.00;comment:支付金额" json:"pay_amount"`
 	PayStatus             int                   `gorm:"column:pay_status;type:tinyint;not null;comment:支付状态 1待支付 2支付处理中 3支付成功 4支付失败 5支付超时 6取消支付" json:"pay_status"`

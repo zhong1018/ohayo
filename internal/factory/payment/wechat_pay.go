@@ -2,6 +2,7 @@ package payment
 
 import (
 	"context"
+	"crypto/rsa"
 	"errors"
 	"fmt"
 	"net/http"
@@ -55,6 +56,14 @@ func NewWechatPay() (*WechatPay, error) {
 		Client: client,
 		Config: wxConfig,
 	}, nil
+}
+
+func (ws *WechatPay) GetWechatPayConfig() WechatPayConfig {
+	return ws.Config
+}
+
+func (ws *WechatPay) WxPublicKeyMap() map[string]*rsa.PublicKey {
+	return ws.Client.WxPublicKeyMap()
 }
 
 // CreateJsapiOrder 创建JSAPI支付订单
