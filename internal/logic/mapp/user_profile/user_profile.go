@@ -5,6 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
 	"ohayo/internal/service"
 )
@@ -33,4 +34,12 @@ func NewUserProfileLogic(ctx context.Context, db *gorm.DB) *UserProfileLogic {
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) error {
 	return service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
+}
+
+
+// GetAllJobConfig
+// @Description: 获取所有职业配置
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) GetAllJobConfig() ([]*model.JobConfig, error) {
+	return service.NewJobConfigService(l.ctx, l.db).GetAllOrderBySort()
 }

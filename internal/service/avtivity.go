@@ -80,7 +80,7 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 // SignUpActivity 报名活动
 func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (string, error) {
 	var userSignUp model.UserSignUp
-	if err := s.db.Preload("User").Preload("Activity").Where("user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
+	if err := s.db.Where("user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			// 不存在，创建新记录
 			userSignUp = model.UserSignUp{
@@ -91,9 +91,13 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 			if err = s.db.Create(&userSignUp).Error; err != nil {
 				return "", err
 			}
+
 		} else {
 			return "", err
 		}
+	}
+	if err := s.db.Preload("User").Preload("Activity").First(&userSignUp, userSignUp.ID).Error; err != nil {
+		return "", err
 	}
 	if userSignUp.User.IsSubmitProfile == _const.No {
 		return "", errors.New("未填写个人信息，无法报名")

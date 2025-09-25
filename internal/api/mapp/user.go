@@ -67,3 +67,23 @@ func GetUserSignUpedActivityIds(ctx *gin.Context) {
 	}
 	resp.OkWithData(ctx, idList)
 }
+
+// GetAllJobConfig godoc
+// @Summary 获取所有职业配置
+// @Description 获取所有职业配置
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=[]model.JobConfig} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/job_config [get]
+// @since 2024-09-12 18:44:28
+func GetAllJobConfig(ctx *gin.Context) {
+	logic := logic.NewUserProfileLogic(ctx, global.DB)
+	list, err := logic.GetAllJobConfig()
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, list)
+}

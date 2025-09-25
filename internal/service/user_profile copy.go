@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"ohayo/internal/model"
+	"ohayo/pkg/wslogger"
 
 	"gorm.io/gorm"
 )
@@ -21,7 +22,11 @@ func NewUserSignUpService(ctx context.Context, db *gorm.DB) *UserSignUpService {
 // GetUserSignUpedActivityIds
 func (s *UserSignUpService) GetUserSignUpedActivityIds(userId int) []int {
 	var activityIds []int
-	s.db.Model(&model.UserSignUp{}).Where("user_id = ? and status", userId, model.UserSignUpStatusCompleted).Pluck("activity_id", &activityIds)
+	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ? and status = ?", userId, model.UserSignUpStatusCompleted).Pluck("activity_id", &activityIds).Error
+	if err != nil {
+		wslogger.Errorf("GetUserSignUpedActivityIds err: %v", err)
+		return nil
+	}
 	return activityIds
 }
 

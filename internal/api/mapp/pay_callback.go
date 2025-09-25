@@ -22,18 +22,6 @@ import (
 // 微信支付回调处理
 // @Author zhongyulin
 // @Date 2024/05/07
-
-// WeChatPayCallback
-// @Summary 处理苹果支付回调
-// @Description 处理来自App Store的支付通知回调，包括一次性购买、订阅和退款通知
-// @Tags 支付回调
-// @Accept json
-// @Produce plain
-// @Param notification body string true "App Store Server通知的原始JSON数据"
-// @Success 200 {string} string "处理成功"
-// @Failure 400 {string} string "处理失败"
-// @Router /callback/WeChat/pay [post]
-// @since 2024-05-07 11:30:29
 func WeChatPayCallback(ctx *gin.Context) {
 
 	httpReq := ctx.Request

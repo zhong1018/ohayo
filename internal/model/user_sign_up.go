@@ -7,6 +7,8 @@ const (
 	UserSignUpStatusCompleted   = 2 // 已完成
 )
 
+const TableNameUserSignUp = "user_sign_up"
+
 type UserSignUp struct {
 	ID               int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                               // 主键ID
 	UserID           int                   `gorm:"column:user_id;type:int;not null;index:idx_user_id,priority:1" json:"user_id"`             // 用户ID
@@ -21,4 +23,8 @@ type UserSignUp struct {
 	DeleteTime       soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                                 // 删除时间
 	Activity         *Activity             `gorm:"foreignKey:ActivityID;references:ID" json:"-"`                                             // 活动
 	User             *User                 `gorm:"foreignKey:UserID;references:ID" json:"-"`                                                 // 用户
+}
+
+func (u *UserSignUp) TableName() string {
+	return TableNameUserSignUp
 }

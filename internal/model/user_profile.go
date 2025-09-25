@@ -19,14 +19,15 @@ type UserProfile struct {
 	Gender         int                   `gorm:"column:gender;type:tinyint;not null;default 0" json:"gender"`                   // 性别 1.男 2.女
 	FindGender     int                   `gorm:"column:find_gender;type:tinyint;not null;default 0" json:"find_gender"`         // 寻找的性别 1.男 2.女
 	School         string                `gorm:"column:school;type:varchar(255);not null;default ''" json:"school"`             // 学校
-	JobType        int                   `gorm:"column:job_type;type:tinyint;not null;default 0" json:"job_type"`               // 工作类型 1.it/通信 2.金融 3.咨询 4.制造业 5.服务业 6.自营业 7.其他
+	JobId          int                   `gorm:"column:job_id;type:int;not null;default 0" json:"job_id"`                       // 职业配置id
+	JobName        string                `gorm:"column:job_name;type:varchar(255);not null;default ''" json:"job_name"`         // 职业名称
 	IncomeType     int                   `gorm:"column:income_type;type:tinyint;not null;default 0" json:"income_type"`         // 收入类型 1.1000元以下 2.1000-2000元 3.2000-3000元 4.3000-5000元 5.5000元以上
 	Phone          string                `gorm:"column:phone;type:varchar(255);not null;default ''" json:"phone"`               // 手机号
 	Remark         string                `gorm:"column:remark;type:varchar(255);not null;default ''" json:"remark"`             // 补充说明
 	Images         string                `gorm:"column:images;type:varchar(255);not null;default ''" json:"images"`             // 个人图片列表
-	CreateTime     int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`    // 创建时间
-	UpdateTime     int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`    // 更新时间
-	DeleteTime     soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                  // 删除时间
+	CreateTime     int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`        // 创建时间
+	UpdateTime     int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`        // 更新时间
+	DeleteTime     soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                      // 删除时间
 }
 
 // TableName UserLoginWay's table name

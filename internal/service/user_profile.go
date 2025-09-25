@@ -32,7 +32,17 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 	if user.IsSubmitProfile == _const.Yes {
 		return errors.New("个人信息已提交 请勿重复提交")
 	}
-	// todo 后续要加用户判断 提交过就不让提交了
+	job, err := NewJobConfigService(s.ctx, s.db).GetJobConfigById(req.JobId)
+	if err != nil {
+		return err
+	}
+	if job == nil {
+		return errors.New("职业配置不存在")
+	}
+	if job.Name != req.JobName && job.ID != model.JobConfigOtherJobId {
+		return errors.New("职业配置与输入不一致")
+	}
+
 	imageStr, err := json.Marshal(req.Images)
 	if err != nil {
 		return err
@@ -48,7 +58,8 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		Gender:         req.Gender,
 		FindGender:     req.FindGender,
 		School:         req.School,
-		JobType:        req.JobType,
+		JobId:          req.JobId,
+		JobName:        req.JobName,
 		IncomeType:     req.IncomeType,
 		Phone:          req.Phone,
 		CreateTime:     timeNow,
@@ -58,5 +69,9 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		return err
 	}
 
-	return s.db.Model(&model.User{}).Where("id = ?", req.UserId).Update("is_submit_profile", _const.Yes).Error
+	return s.db.Model(&model.User{}).Where("id = ?", req.UserId).Updates(
+		map[string]interface{}{
+			"is_submit_profile": _const.Yes,
+			"gender":            req.Gender,
+		}).Error
 }
