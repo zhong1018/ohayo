@@ -2,6 +2,7 @@ package mapp
 
 import (
 	"fmt"
+	"ohayo/pkg/env"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
 
@@ -30,6 +31,11 @@ import (
 // @Router /ctest/login [post]
 // @since 2024-06-20 15:46:55
 func CTestLogin(ctx *gin.Context) {
+	if env.IsTest(global.Env) {
+		resp.FailWithMessage(ctx, "环境错误 此接口为临时接口")
+		return
+	}
+
 	req := request.LoginReq{}
 	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
