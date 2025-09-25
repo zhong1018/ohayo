@@ -91,13 +91,12 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 			if err = s.db.Create(&userSignUp).Error; err != nil {
 				return "", err
 			}
-
+			if err := s.db.Preload("User").Preload("Activity").First(&userSignUp, userSignUp.ID).Error; err != nil {
+				return "", err
+			}
 		} else {
 			return "", err
 		}
-	}
-	if err := s.db.Preload("User").Preload("Activity").First(&userSignUp, userSignUp.ID).Error; err != nil {
-		return "", err
 	}
 	if userSignUp.User.IsSubmitProfile == _const.No {
 		return "", errors.New("未填写个人信息，无法报名")
