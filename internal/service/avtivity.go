@@ -137,10 +137,6 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 		return err
 	}
 
-	if userSignUp.Status == model.UserSignUpStatusCompleted {
-		return nil
-	}
-
 	if userSignUp.User.IsSubmitProfile == _const.No {
 		return errors.New("未填写个人信息，无法报名")
 	}
@@ -152,12 +148,7 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	if userSignUp.Activity.Status != model.ActivityStatusOpen {
 		return errors.New("活动截止报名或已结束 无法报名")
 	}
-	// 更新报名状态为已完成
-	userSignUp.Status = model.UserSignUpStatusCompleted
-	if err = s.db.Save(userSignUp).Error; err != nil {
-		return err
-	}
-	
+
 	return nil
 }
 

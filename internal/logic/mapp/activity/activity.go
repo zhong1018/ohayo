@@ -41,7 +41,7 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		l.AddError(err)
 		return nil, err
 	}
-	signedAvtIds := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedActivityIds(req.UserId)
+	signedAvtIds := service.NewUserSignUpService(l.ctx, l.db).GetOfflineUserSignUpedActivityIds(req.UserId)
 
 	var respList []*response.ActivityItem
 	for _, item := range list {

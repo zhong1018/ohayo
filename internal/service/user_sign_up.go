@@ -33,6 +33,20 @@ func (s *UserSignUpService) GetUserSignUpedActivityIds(userId int) []int {
 	return activityIds
 }
 
+// GetOfflineUserSignUpedActivityIds
+func (s *UserSignUpService) GetOfflineUserSignUpedActivityIds(userId int) []int {
+	if userId <= 0 {
+		return []int{}
+	}
+	var activityIds []int
+	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ?").Pluck("activity_id", &activityIds).Error
+	if err != nil {
+		wslogger.Errorf("GetUserSignUpedActivityIds err: %v", err)
+		return nil
+	}
+	return activityIds
+}
+
 // UpdateSignUpStatus
 func (s *UserSignUpService) UpdateSignUpStatus(userId int, activityId int, status int) error {
 	return s.db.Model(&model.UserSignUp{}).Where("user_id = ? and activity_id = ?", userId, activityId).Update("status", status).Error
