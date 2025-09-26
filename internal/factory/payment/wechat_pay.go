@@ -101,12 +101,12 @@ func (wp *WechatPay) CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrde
 	// 调用微信支付JSAPI下单接口
 	wxRsp, err := wp.Client.V3TransactionJsapi(ctx, bm)
 	if err != nil {
-		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %+v, ErrorMsg: %+v`, orderInfo, err))
-		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %w", err)
+		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %v, ErrorMsg: %v`, orderInfo, err))
+		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %v", err)
 	}
 	if wxRsp.Code != 200 {
-		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %+v, ErrorMsg: %+v`, orderInfo, wxRsp.ErrResponse))
-		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %w", wxRsp.ErrResponse)
+		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %v, ErrorMsg: %v`, orderInfo, wxRsp.ErrResponse))
+		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %v", wxRsp.ErrResponse)
 	}
 
 	return wxRsp.Response.PrepayId, err

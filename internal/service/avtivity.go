@@ -108,7 +108,11 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 	if userSignUp.Status == model.UserSignUpStatusCompleted {
 		return "", errors.New("活动已报名")
 	}
-	
+
+	if userSignUp.Activity == nil {
+		return "", errors.New("活动不存在")
+	}
+
 	if userSignUp.Activity.Status != model.ActivityStatusOpen {
 		return "", errors.New("活动截止报名或已结束 无法报名")
 	}
@@ -137,7 +141,7 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 			OpenID:      userSignUp.User.Udid,
 			OutTradeNo:  orderSn,
 			Amount:      price * 100,
-			Description: fmt.Sprintf("活动:%d", userSignUp.Activity.ID),
+			Description: config.String("activity_product_title", "活动报名费"),
 			TimeExpire:  timeNow + int(config.Int64("wechat.pay_expire_time")),
 		})
 		if err != nil {
