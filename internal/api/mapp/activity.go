@@ -66,7 +66,7 @@ func SignUpActivity(ctx *gin.Context) {
 	var prepayID string
 	var err error
 	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		logic := logic.NewActivityLogic(ctx, global.DB)
+		logic := logic.NewActivityLogic(ctx, tx)
 		prepayID = logic.SignUpActivity(req)
 		if logic.HasError() {
 			return logic.Error

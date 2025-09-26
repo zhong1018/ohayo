@@ -81,7 +81,7 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (string, error) {
 	var userSignUp model.UserSignUp
 	if err := s.db.Preload("User").Preload("Activity").Where(
-		"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(userSignUp).Error; err != nil {
+		"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			// 不存在，创建新记录
 			userSignUp = model.UserSignUp{
@@ -92,7 +92,7 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 			if err = s.db.Create(&userSignUp).Error; err != nil {
 				return "", err
 			}
-			if err := s.db.Preload("User").Preload("Activity").Where(
+			if err = s.db.Preload("User").Preload("Activity").Where(
 				"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
 				return "", err
 			}
