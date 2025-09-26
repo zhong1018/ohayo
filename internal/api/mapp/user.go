@@ -5,7 +5,6 @@ import (
 
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
-	"ohayo/internal/logic/mapp/user"
 	logic "ohayo/internal/logic/mapp/user_profile"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
@@ -46,26 +45,6 @@ func SubmitUserProfile(ctx *gin.Context) {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
-}
-
-// GetUserSignUpedActivityIds godoc
-// @Summary 获取个人活动报过名的活动id列表
-// @Description 获取个人活动报过名的活动id列表
-// @Tags 用户相关接口
-// @Accept json
-// @Produce json
-// @Success 200 {object} resp.Response "成功"
-// @Failure 400 {object} resp.Response{data=[]int} "请求错误"
-// @Router /user/sign_uped_activity_ids [get]
-// @since 2024-06-20 15:46:55
-func GetUserSignUpedActivityIds(ctx *gin.Context) {
-	logic := user.NewUserSignUpLogic(ctx, global.DB)
-	idList := logic.GetUserSignUpedActivityIds(request.GetUserId(ctx))
-	if logic.HasError() {
-		resp.FailWithMessage(ctx, logic.Error.Error())
-		return
-	}
-	resp.OkWithData(ctx, idList)
 }
 
 // GetAllJobConfig godoc
