@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	_const "ohayo/internal/common/consts"
+	"ohayo/pkg/utils"
 	"time"
 
 	"ohayo/internal/factory/payment"
@@ -116,7 +117,7 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 	timeNow := int(time.Now().Unix())
 	expireTime := userSignUp.CreateTime + int(config.Int64("wechat.pay_expire_time"))
 	if userSignUp.PrepayID == "" || expireTime < timeNow {
-		orderSn := uuid.New().String()
+		orderSn := utils.Md5(uuid.New().String())
 		// 不存在或过期，创建新记录
 		wxPayCli, err := payment.NewPayFactory(model.OrderPayTypeWechat)
 		if err != nil {

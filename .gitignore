@@ -106,4 +106,4 @@ profile.out
 
 cmd/natapp
 *.zip
-
+*.pem
