@@ -49,7 +49,8 @@ func NewWechatPay() (*WechatPay, error) {
 	// 初始化微信支付客户端
 	client, err := wechat.NewClientV3(wxConfig.MchID, wxConfig.SerialNo, wxConfig.APIv3Key, wxConfig.PrivateKey)
 	if err != nil {
-		return nil, fmt.Errorf("初始化微信支付客户端失败: %w", err)
+		feishu_msg.SendMsg(fmt.Sprintf("初始化微信支付客户端失败: %s", err.Error()))
+		return nil, errors.New("初始化微信支付客户端失败")
 	}
 
 	return &WechatPay{
@@ -105,7 +106,7 @@ func (wp *WechatPay) CreateJsapiOrder(ctx context.Context, orderInfo *WechatOrde
 		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %v", err)
 	}
 	if wxRsp.Code != 200 {
-		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, orderInfo: %v, ErrorMsg: %v`, orderInfo, wxRsp.ErrResponse))
+		feishu_msg.SendPayMsg(fmt.Sprintf(`请求微信支付JSAPI下单接口失败, Code: %v, orderInfo: %v, ErrorMsg: %v`, wxRsp.Code, orderInfo, wxRsp.ErrResponse))
 		return "", fmt.Errorf("请求微信支付JSAPI下单接口失败: %v", wxRsp.ErrResponse)
 	}
 
