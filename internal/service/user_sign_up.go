@@ -39,7 +39,7 @@ func (s *UserSignUpService) GetOfflineUserSignUpedActivityIds(userId int) []int 
 		return []int{}
 	}
 	var activityIds []int
-	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ?").Pluck("activity_id", &activityIds).Error
+	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ?", userId).Pluck("activity_id", &activityIds).Error
 	if err != nil {
 		wslogger.Errorf("GetUserSignUpedActivityIds err: %v", err)
 		return nil
