@@ -52,6 +52,7 @@ func initRouter(ctx *cli.Context) *router.Router {
 		// 对外开放接口
 		r.IncludeRouter(`/`,
 			mapp.AuthRouter,
+			mapp.CallbackRouter,
 			mapp.CTestRouter,
 		)
 		r.Router.Use(middleware.UserAuthMiddleware())
