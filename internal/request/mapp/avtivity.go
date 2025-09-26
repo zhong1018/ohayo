@@ -6,6 +6,7 @@ import (
 
 type ListActivityReq struct {
 	request.PageReq
+	UserId int `json:"-"` // 用户ID
 }
 
 type SignUpActivityReq struct {

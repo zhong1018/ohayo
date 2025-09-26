@@ -21,6 +21,9 @@ func NewUserSignUpService(ctx context.Context, db *gorm.DB) *UserSignUpService {
 
 // GetUserSignUpedActivityIds
 func (s *UserSignUpService) GetUserSignUpedActivityIds(userId int) []int {
+	if userId <= 0 {
+		return []int{}
+	}
 	var activityIds []int
 	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ? and status = ?", userId, model.UserSignUpStatusCompleted).Pluck("activity_id", &activityIds).Error
 	if err != nil {

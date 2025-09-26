@@ -78,28 +78,38 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 	return results, nil
 }
 
-// SignUpActivity 报名活动
-func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (string, error) {
+// GetOrCreateUserSign
+func (s *ActivityService) GetOrCreateUserSign(userId, activityId int) (*model.UserSignUp, error) {
 	var userSignUp model.UserSignUp
 	if err := s.db.Preload("User").Preload("Activity").Where(
-		"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
+		"user_id = ? AND activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			// 不存在，创建新记录
 			userSignUp = model.UserSignUp{
-				UserID:     req.UserId,
-				ActivityID: req.ActivityId,
+				UserID:     userId,
+				ActivityID: activityId,
 				Status:     model.UserSignUpStatusUncompleted,
 			}
 			if err = s.db.Create(&userSignUp).Error; err != nil {
-				return "", err
+				return &userSignUp, err
 			}
 			if err = s.db.Preload("User").Preload("Activity").Where(
-				"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
-				return "", err
+				"user_id = ? AND activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
+				return &userSignUp, err
 			}
 		} else {
-			return "", err
+			return &userSignUp, err
 		}
+	}
+
+	return &userSignUp, nil
+}
+
+// SignUpActivity 报名活动
+func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (string, error) {
+	userSignUp, err := s.GetOrCreateUserSign(req.UserId, req.ActivityId)
+	if err != nil {
+		return "", err
 	}
 	if userSignUp.User.IsSubmitProfile == _const.No {
 		return "", errors.New("未填写个人信息，无法报名")
@@ -117,7 +127,38 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 		return "", errors.New("活动截止报名或已结束 无法报名")
 	}
 
-	return s.GetPrepayID(&userSignUp)
+	return s.GetPrepayID(userSignUp)
+}
+
+// SignUpActivityOffline 报名活动（线下付款）
+func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityReq) error {
+	userSignUp, err := s.GetOrCreateUserSign(req.UserId, req.ActivityId)
+	if err != nil {
+		return err
+	}
+
+	if userSignUp.Status == model.UserSignUpStatusCompleted {
+		return nil
+	}
+
+	if userSignUp.User.IsSubmitProfile == _const.No {
+		return errors.New("未填写个人信息，无法报名")
+	}
+
+	if userSignUp.Activity == nil {
+		return errors.New("活动不存在")
+	}
+
+	if userSignUp.Activity.Status != model.ActivityStatusOpen {
+		return errors.New("活动截止报名或已结束 无法报名")
+	}
+	// 更新报名状态为已完成
+	userSignUp.Status = model.UserSignUpStatusCompleted
+	if err = s.db.Save(userSignUp).Error; err != nil {
+		return err
+	}
+	
+	return nil
 }
 
 // 获取预订单ID

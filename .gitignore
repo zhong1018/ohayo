@@ -107,3 +107,8 @@ profile.out
 cmd/natapp
 *.zip
 *.pem
+*.webp
+*.jpg
+*.jpeg
+*.png
+*.gif

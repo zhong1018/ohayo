@@ -3,10 +3,15 @@ package ctest
 import (
 	"context"
 	"fmt"
+	"net/http"
 	cache "ohayo/internal/cache/common"
+	"os"
+	"path/filepath"
+	"strconv"
+
+	"gorm.io/gorm"
 
 	"github.com/gookit/config/v2"
-	"gorm.io/gorm"
 
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
@@ -97,4 +102,53 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 	loginResp.CreateTime = userInfo.CreateTime
 
 	return loginResp
+}
+
+// @Description: 使用put发起http请求把本地文件上传到r2
+// @since 2024-09-12 18:44:28
+func (l *CTestLogic) UploadLocalFileToR2(ctx context.Context, signUrl string, filePath string) (int, error) {
+	file, err := os.Open(filePath)
+	if err != nil {
+		return 0, err
+	}
+	defer file.Close()
+
+	r, err := http.NewRequest(http.MethodPut, signUrl, file)
+	if err != nil {
+		return 0, err
+	}
+
+	contentType := "application/octet-stream"
+	if ext := filepath.Ext(filePath); ext != "" {
+		switch ext {
+		case ".webp":
+			contentType = "image/webp"
+		case ".jpg", ".jpeg":
+			contentType = "image/jpeg"
+		case ".png":
+			contentType = "image/png"
+		case ".gif":
+			contentType = "image/gif"
+		}
+	}
+	r.Header.Set("Content-Type", contentType)
+
+	fileInfo, err := file.Stat()
+	if err != nil {
+		return 0, err
+	}
+	r.Header.Set("Content-Length", strconv.FormatInt(fileInfo.Size(), 10))
+
+	client := &http.Client{}
+	resp, err := client.Do(r)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return resp.StatusCode, fmt.Errorf("upload failed with status: %s", resp.Status)
+	}
+
+	return resp.StatusCode, nil
 }

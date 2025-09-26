@@ -1,7 +1,6 @@
 package mapp
 
 import (
-	"fmt"
 	"ohayo/pkg/env"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
@@ -69,13 +68,41 @@ func CTestLogin(ctx *gin.Context) {
 }
 
 // 获取链接
+// @Summary 获取链接
+// @Description 获取链接
+// @Tags Ctest
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=string} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /ctest/get_oauth_url [get]
 func GetOAuthUrl(ctx *gin.Context) {
 	url := user.NewAuthLogic(ctx, global.DB).GetOAuthUrl()
 
 	resp.OkWithData(ctx, url)
 }
 
-func GetCode(ctx *gin.Context) {
-	fmt.Println("GetCode", ctx.Query("code"))
-	resp.Ok(ctx)
+// 上传本地文件到r2
+// @Summary 上传本地文件到r2
+// @Description 上传本地文件到r2
+// @Tags Ctest
+// @Accept json
+// @Produce json
+// @Param data body request.UploadLocalFileToR2Req true "上传本地文件到r2请求参数"
+// @Success 200 {object} resp.Response{data=int} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /ctest/upload_local_file_to_r2 [post]
+func UploadLocalFileToR2(ctx *gin.Context) {
+	req := request.UploadLocalFileToR2Req{}
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	statusCode, err := ctest.NewCTestLogic(ctx, global.DB).UploadLocalFileToR2(ctx, req.SignUrl, req.FilePath)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, statusCode)
 }

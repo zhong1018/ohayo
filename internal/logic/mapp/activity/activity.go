@@ -3,6 +3,10 @@ package activity
 import (
 	"context"
 
+	_const "ohayo/internal/common/consts"
+
+	"ohayo/pkg/utils"
+
 	"gorm.io/gorm"
 
 	request "ohayo/internal/request/mapp"
@@ -37,15 +41,21 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		l.AddError(err)
 		return nil, err
 	}
+	signedAvtIds := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedActivityIds(req.UserId)
 
 	var respList []*response.ActivityItem
 	for _, item := range list {
+		isSignUped := _const.No
+		if utils.InArray(item.ID, signedAvtIds) {
+			isSignUped = _const.Yes
+		}
 		respList = append(respList, &response.ActivityItem{
 			ID:           item.ID,
 			Title:        item.Title,
 			Location:     item.Location,
 			Desc:         item.Desc,
 			Status:       item.Status,
+			IsSignUped:   isSignUped,
 			SignUpLimit:  item.SignUpLimit,
 			SignUpCount:  item.SignUpCount,
 			BannerImg:    item.BannerImg,
@@ -73,4 +83,16 @@ func (l *ActivityLogic) SignUpActivity(req request.SignUpActivityReq) string {
 	}
 
 	return prepayID
+}
+
+// SignUpActivityOffline
+// @Description: 报名活动（线下付款）
+// @since 2024-09-12 18:44:28
+func (l *ActivityLogic) SignUpActivityOffline(req request.SignUpActivityReq) {
+	sr := service.NewActivityService(l.ctx, l.db)
+	err := sr.SignUpActivityOffline(req)
+	if err != nil {
+		l.AddError(err)
+		return
+	}
 }

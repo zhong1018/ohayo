@@ -30,6 +30,7 @@ func ListActivity(ctx *gin.Context) {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
+	req.UserId = request.GetUserId(ctx)
 	activityList, err := logic.NewActivityLogic(ctx, global.DB).ListActivity(&req)
 	if err != nil {
 		resp.FailWithMessage(ctx, err.Error())
@@ -75,6 +76,47 @@ func SignUpActivity(ctx *gin.Context) {
 		resp.OkWithData(ctx, response.SignUpActivityResp{
 			PrepayID: prepayID,
 		})
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+}
+
+// SignUpActivityOffline godoc
+// @Summary 报名活动（线下支付）
+// @Description 报名活动（线下支付）接口
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Param data body request.SignUpActivityReq true "报名活动请求参数"
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/sign_up_offline [post]
+// @since 2024-06-20 15:46:55
+func SignUpActivityOffline(ctx *gin.Context) {
+	var req request.SignUpActivityReq
+	req.UserId = request.GetUserId(ctx)
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	// 加锁防止并发提交
+	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId, req.UserId)
+	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId, req.UserId)
+
+	var err error
+	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := logic.NewActivityLogic(ctx, tx)
+		logic.SignUpActivityOffline(req)
+		if logic.HasError() {
+			return logic.Error
+		}
+
+		resp.Ok(ctx)
 		return nil
 	})
 
