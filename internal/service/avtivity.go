@@ -108,6 +108,10 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 	if userSignUp.Status == model.UserSignUpStatusCompleted {
 		return "", errors.New("活动已报名")
 	}
+	
+	if userSignUp.Activity.Status != model.ActivityStatusOpen {
+		return "", errors.New("活动截止报名或已结束 无法报名")
+	}
 
 	return s.GetPrepayID(&userSignUp)
 }
