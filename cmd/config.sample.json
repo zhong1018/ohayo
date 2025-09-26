@@ -37,6 +37,14 @@
         "app_secret": "app_secret",
         "redirect_uri": "https://adaline-nonexpanded-dawson.ngrok-free.dev/get_code"
     },
+    "wechat_pay": {
+        "app_id": "app_id",
+        "mch_id": "mch_id",
+        "serial_no": "serial_no",
+        "private_key": "private_key",
+        "apiv3_key": "apiv3_key",
+        "notify_url": "notify_url"
+    },
     "firebase": {
         "包名": {
             "type": "",
