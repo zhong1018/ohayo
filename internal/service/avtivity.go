@@ -91,7 +91,8 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 			if err = s.db.Create(&userSignUp).Error; err != nil {
 				return "", err
 			}
-			if err := s.db.Preload("User").Preload("Activity").First(&userSignUp, userSignUp.ID).Error; err != nil {
+			if err := s.db.Preload("User").Preload("Activity").Where(
+				"user_id = ? AND activity_id = ?", req.UserId, req.ActivityId).First(&userSignUp).Error; err != nil {
 				return "", err
 			}
 		} else {
