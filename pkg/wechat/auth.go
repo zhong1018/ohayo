@@ -111,7 +111,7 @@ func (u *IdentUser) GetAccessToken(code string) (*TokenResponse, error) {
 
 type BasicStableTokenRequest struct {
 	AppID     string `json:"appid"`
-	AppSecret string `json:"appsecret"`
+	AppSecret string `json:"secret"`
 	GrantType string `json:"grant_type"`
 }
 
