@@ -13,6 +13,7 @@ import (
 func ActivityRouter(group *gin.RouterGroup) {
 	activityGroup := group.Group(`activity`)
 	activityGroup.POST(`list`, mapp.ListActivity)
+	activityGroup.POST(`detail`, mapp.DetailActivity)
 	// activityGroup.POST(`sign_up`, mapp.SignUpActivity)
 	activityGroup.POST(`sign_up_offline`, mapp.SignUpActivityOffline)
 }
