@@ -7,6 +7,7 @@ import (
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
+	cache "ohayo/internal/cache/common"
 
 	"github.com/gin-gonic/gin"
 )
@@ -38,4 +39,27 @@ func UploadPresignedUrl(ctx *gin.Context) {
 	}
 
 	resp.OkWithData(ctx, res)
+}
+
+// GetJSSdkTicket
+// @Summary 获取JS-SDK票据
+// @Description 获取JS-SDK票据
+// @Tags 通用
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=string} "成功"
+// @Failure 400 {object} resp.Response "失败"
+// @Router /common/js_sdk_ticket [get]
+// @since 2025-06-03 11:03:34
+func GetJSSdkTicket(ctx *gin.Context) {
+
+	tokenCache := cache.NewWxTokenCache(ctx)
+
+	ticket, err := tokenCache.GetJSSdkTicket()
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	resp.OkWithData(ctx, ticket)
 }

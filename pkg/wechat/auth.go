@@ -21,6 +21,8 @@ const (
 	oauthURL       = "https://open.weixin.qq.com/connect/oauth2/authorize"
 	accessTokenURL = "https://api.weixin.qq.com/sns/oauth2/access_token"
 	userInfoURL    = "https://api.weixin.qq.com/sns/userinfo"
+	basicStableTokenURL = "https://api.weixin.qq.com/cgi-bin/stable_token"
+	jssdkTicketURL      = "https://api.weixin.qq.com/cgi-bin/ticket/getticket"
 )
 
 // IdentUser 微信认证用户
@@ -107,6 +109,121 @@ func (u *IdentUser) GetAccessToken(code string) (*TokenResponse, error) {
 	return &tokenResp, nil
 }
 
+type BasicStableTokenRequest struct {
+	AppID     string `json:"appid"`
+	AppSecret string `json:"appsecret"`
+	GrantType string `json:"grant_type"`
+}
+
+type BasicStableTokenResponse struct {
+	AccessToken  string `json:"access_token"`
+	ExpiresIn    int    `json:"expires_in"`
+	ErrCode      int    `json:"errcode"`
+	ErrMsg       string `json:"errmsg"`
+}
+
+// GetBasicStableToken 获取基础稳定令牌
+func (u *IdentUser) GetBasicStableToken() (*BasicStableTokenResponse, error) {
+	url := fmt.Sprintf("%s", basicStableTokenURL)
+
+	req := &BasicStableTokenRequest{
+		AppID:     u.config.AppID,
+		AppSecret: u.config.AppSecret,
+		GrantType: "client_credential",
+	}
+
+	resp, err := u.client.R().SetBody(req).Post(url)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode() != http.StatusOK {
+		return nil, fmt.Errorf("invalid status code: %d", resp.StatusCode())
+	}
+
+	var tokenResp BasicStableTokenResponse
+	if err := json.Unmarshal(resp.Body(), &tokenResp); err != nil {
+		return nil, err
+	}
+
+	if tokenResp.ErrCode != 0 {
+		return nil, fmt.Errorf("wechat error: %d - %s", tokenResp.ErrCode, tokenResp.ErrMsg)
+	}
+
+	return &tokenResp, nil
+}
+
+type JSSdkTicketResponse struct {
+	Ticket     string `json:"ticket"`
+	ExpiresIn  int    `json:"expires_in"`
+	ErrCode    int    `json:"errcode"`
+	ErrMsg     string `json:"errmsg"`
+}
+
+// GetJSSdkTicket 获取JS-SDK票据
+func (u *IdentUser) GetJSSdkTicket(token string) (*JSSdkTicketResponse, error) {
+	url := fmt.Sprintf("%s?access_token=%s&type=jsapi",
+		jssdkTicketURL, token)
+
+	resp, err := u.client.SetRetryCount(3).GetClient().Get(url)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() {
+		if err = resp.Body.Close(); err != nil {
+			wslogger.Error(`feishu error:` + err.Error())
+		}
+	}()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("invalid status code: %d", resp.StatusCode)
+	}
+
+	var ticketResp JSSdkTicketResponse
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal(body, &ticketResp); err != nil {
+		return nil, err
+	}
+
+	if ticketResp.ErrCode != 0 {
+		return nil, fmt.Errorf("wechat error: %d - %s", ticketResp.ErrCode, ticketResp.ErrMsg)
+	}
+
+	return &ticketResp, nil
+}
+
+// VerifyAccessToken 验证访问令牌
+func (u *IdentUser) VerifyAccessToken(accessToken, openID string) error {
+	url := fmt.Sprintf("https://api.weixin.qq.com/sns/auth?access_token=%s&openid=%s",
+		accessToken, openID)
+
+	resp, err := u.client.R().Get(url)
+	if err != nil {
+		return err
+	}
+
+	var result struct {
+		ErrCode int    `json:"errcode"`
+		ErrMsg  string `json:"errmsg"`
+	}
+
+	if err := json.Unmarshal(resp.Body(), &result); err != nil {
+		return err
+	}
+
+	if result.ErrCode != 0 {
+		return errors.New(result.ErrMsg)
+	}
+
+	return nil
+}
+
 // GetUserInfo 通过访问令牌获取用户信息
 func (u *IdentUser) GetUserInfo(accessToken, openID string) (*UserProfile, error) {
 	url := fmt.Sprintf("%s?access_token=%s&openid=%s&lang=zh_CN",
@@ -147,30 +264,4 @@ func (u *IdentUser) GetUserInfo(accessToken, openID string) (*UserProfile, error
 	}
 
 	return &userResp.UserProfile, nil
-}
-
-// VerifyAccessToken 验证访问令牌
-func (u *IdentUser) VerifyAccessToken(accessToken, openID string) error {
-	url := fmt.Sprintf("https://api.weixin.qq.com/sns/auth?access_token=%s&openid=%s",
-		accessToken, openID)
-
-	resp, err := u.client.R().Get(url)
-	if err != nil {
-		return err
-	}
-
-	var result struct {
-		ErrCode int    `json:"errcode"`
-		ErrMsg  string `json:"errmsg"`
-	}
-
-	if err := json.Unmarshal(resp.Body(), &result); err != nil {
-		return err
-	}
-
-	if result.ErrCode != 0 {
-		return errors.New(result.ErrMsg)
-	}
-
-	return nil
 }
