@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"ohayo/internal/model"
 	"ohayo/pkg/wslogger"
@@ -51,6 +52,9 @@ func (s *UserSignUpService) GetOfflineUserSignUpedActivityIds(userId int) []int 
 func (s *UserSignUpService) GetUserSignUp(userId int, activityId int) (*model.UserSignUp, error) {
 	var userSignUp model.UserSignUp
 	if err := s.db.Where("user_id = ? and activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
 		return nil, err
 	}
 	return &userSignUp, nil
