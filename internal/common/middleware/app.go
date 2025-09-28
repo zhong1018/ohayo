@@ -126,7 +126,7 @@ func UserAuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		if userInfo.DeactivateTime <= utils.UnixTs() {
+		if userInfo.DeactivateTime != 0 && userInfo.DeactivateTime <= utils.UnixTs() {
 			_ = tokenCache.DeleteToken(userId, tokenType)
 			err = global.DB.Transaction(func(tx *gorm.DB) error {
 				return service.NewUserService(ctx, tx).MakeUserDeactivate(userId)
