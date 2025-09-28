@@ -41,6 +41,33 @@ func ListActivity(ctx *gin.Context) {
 	})
 }
 
+// DetailActivity godoc
+// @Summary 活动详情
+// @Description 活动详情接口
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Param data body request.ListActivityReq true "活动详情请求参数"
+// @Success 200 {object} resp.Response{data=response.ListActivityResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/detail [post]
+// @since 2024-06-20 15:46:55
+func DetailActivity(ctx *gin.Context) {
+	var req request.DetailActivityReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	activity, err := logic.NewActivityLogic(ctx, global.DB).DetailActivity(request.GetUserId(ctx), req.ActivityId)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, response.DetailActivityResp{
+		Item: activity,
+	})
+}
+
 // SignUpActivity godoc
 // @Summary 报名活动
 // @Description 报名活动接口

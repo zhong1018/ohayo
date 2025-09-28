@@ -9,6 +9,10 @@ type ListActivityResp struct {
 	request.PageReq
 }
 
+type DetailActivityResp struct {
+	Item *ActivityItem `json:"item"`
+}
+
 type SignUpActivityResp struct {
 	PrepayID string `json:"prepay_id"` // 预订单id
 }

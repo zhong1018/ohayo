@@ -78,6 +78,14 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 	return results, nil
 }
 
+func (s *ActivityService) Detail(activityId int) (*model.Activity, error) {
+	var activity model.Activity
+	if err := s.db.Where("id = ?", activityId).First(&activity).Error; err != nil {
+		return nil, err
+	}
+	return &activity, nil
+}
+
 // GetOrCreateUserSign
 func (s *ActivityService) GetOrCreateUserSign(userId, activityId int) (*model.UserSignUp, error) {
 	var userSignUp model.UserSignUp

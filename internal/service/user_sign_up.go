@@ -47,6 +47,15 @@ func (s *UserSignUpService) GetOfflineUserSignUpedActivityIds(userId int) []int 
 	return activityIds
 }
 
+// GetUserSignUp
+func (s *UserSignUpService) GetUserSignUp(userId int, activityId int) (*model.UserSignUp, error) {
+	var userSignUp model.UserSignUp
+	if err := s.db.Where("user_id = ? and activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
+		return nil, err
+	}
+	return &userSignUp, nil
+}
+
 // UpdateSignUpStatus
 func (s *UserSignUpService) UpdateSignUpStatus(userId int, activityId int, status int) error {
 	return s.db.Model(&model.UserSignUp{}).Where("user_id = ? and activity_id = ?", userId, activityId).Update("status", status).Error

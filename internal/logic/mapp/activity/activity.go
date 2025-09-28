@@ -70,6 +70,43 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 	return respList, nil
 }
 
+// DetailActivity
+func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.ActivityItem, error) {
+	item, err := service.NewActivityService(l.ctx, l.db).Detail(activityId)
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+
+	userSignUp, err := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUp(userId, activityId)
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+	isSignUped := _const.No
+	if userSignUp != nil {
+		isSignUped = _const.Yes
+	}
+
+	return &response.ActivityItem{
+		ID:           item.ID,
+		Title:        item.Title,
+		Location:     item.Location,
+		Desc:         item.Desc,
+		Status:       item.Status,
+		IsSignUped:   isSignUped,
+		SignUpLimit:  item.SignUpLimit,
+		SignUpCount:  item.SignUpCount,
+		BannerImg:    item.BannerImg,
+		ManPrice:     item.ManPrice,
+		ManPriceJp:   item.ManPriceJp,
+		WomanPrice:   item.WomanPrice,
+		WomanPriceJp: item.WomanPriceJp,
+		StartTime:    item.StartTime,
+		EndTime:      item.EndTime,
+	}, nil
+}
+
 // SignUpActivity
 // @Description: 报名活动
 // @since 2024-09-12 18:44:28
