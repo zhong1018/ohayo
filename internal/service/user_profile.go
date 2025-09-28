@@ -61,7 +61,7 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		JobId:          req.JobId,
 		JobName:        req.JobName,
 		IncomeType:     req.IncomeType,
-		Phone:          req.Phone,
+		Email:          req.Email,
 		CreateTime:     timeNow,
 		UpdateTime:     timeNow,
 	}).Error
