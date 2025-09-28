@@ -38,7 +38,7 @@ func Login(ctx *gin.Context) {
 	headerReq, _ := ctx.Value("header").(request.HeaderManager)
 
 	// 加锁防止并发提交
-	oneKey := fmt.Sprintf("%s:%s", req.LoginType, req.WxCode)
+	oneKey := fmt.Sprintf("%d:%s", req.LoginType, req.WxCode)
 	cache.NewUserTokenCache(ctx).GetUserLoginLock(oneKey)
 	defer cache.NewUserTokenCache(ctx).DelUserLoginLock(oneKey)
 
