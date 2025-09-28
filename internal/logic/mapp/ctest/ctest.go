@@ -1,13 +1,13 @@
 package ctest
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"net/http"
 	cache "ohayo/internal/cache/common"
 	"os"
 	"path/filepath"
-	"strconv"
 
 	"gorm.io/gorm"
 
@@ -103,13 +103,12 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 // @Description: 使用put发起http请求把本地文件上传到r2
 // @since 2024-09-12 18:44:28
 func (l *CTestLogic) UploadLocalFileToR2(ctx context.Context, signUrl string, filePath string) (int, error) {
-	file, err := os.Open(filePath)
+	fileData, err := os.ReadFile(filePath)
 	if err != nil {
 		return 0, err
 	}
-	defer file.Close()
 
-	r, err := http.NewRequest(http.MethodPut, signUrl, file)
+	r, err := http.NewRequest(http.MethodPut, signUrl, bytes.NewReader(fileData))
 	if err != nil {
 		return 0, err
 	}
@@ -128,12 +127,7 @@ func (l *CTestLogic) UploadLocalFileToR2(ctx context.Context, signUrl string, fi
 		}
 	}
 	r.Header.Set("Content-Type", contentType)
-
-	fileInfo, err := file.Stat()
-	if err != nil {
-		return 0, err
-	}
-	r.Header.Set("Content-Length", strconv.FormatInt(fileInfo.Size(), 10))
+	r.Header.Set("Access-Control-Allow-Origin", "*")
 
 	client := &http.Client{}
 	resp, err := client.Do(r)
