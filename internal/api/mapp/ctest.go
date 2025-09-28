@@ -4,6 +4,8 @@ import (
 	"ohayo/pkg/env"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
+	"path/filepath"
+	"strings"
 
 	"gorm.io/gorm"
 
@@ -91,15 +93,24 @@ func GetOAuthUrl(ctx *gin.Context) {
 // @Param data body request.UploadLocalFileToR2Req true "上传本地文件到r2请求参数"
 // @Success 200 {object} resp.Response{data=int} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /ctest/upload_local_file_to_r2 [post]
-func UploadLocalFileToR2(ctx *gin.Context) {
-	req := request.UploadLocalFileToR2Req{}
+// @Router /ctest/upload_file_to_r2 [post]
+func UploadFileToR2(ctx *gin.Context) {
+	req := request.UploadFileToR2{}
 	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
 
-	statusCode, err := ctest.NewCTestLogic(ctx, global.DB).UploadLocalFileToR2(ctx, req.SignUrl, req.FilePath)
+	// 获取上传的文件
+	file, fileHeader, err := ctx.Request.FormFile("file")
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+	}
+	defer file.Close()
+
+	fileExt := strings.TrimPrefix(filepath.Ext(fileHeader.Filename), ".") // 设置内容类型
+
+	statusCode, err := ctest.NewCTestLogic(ctx, global.DB).UploadFileToR2(file, fileExt, req.UploadScene)
 	if err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return

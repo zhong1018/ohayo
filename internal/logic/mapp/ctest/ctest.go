@@ -4,10 +4,11 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
+	"mime/multipart"
 	"net/http"
 	cache "ohayo/internal/cache/common"
-	"os"
-	"path/filepath"
+	commonLogic "ohayo/internal/logic/mapp/common"
 
 	"gorm.io/gorm"
 
@@ -102,43 +103,65 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 
 // @Description: 使用put发起http请求把本地文件上传到r2
 // @since 2024-09-12 18:44:28
-func (l *CTestLogic) UploadLocalFileToR2(ctx context.Context, signUrl string, filePath string) (int, error) {
-	fileData, err := os.ReadFile(filePath)
-	if err != nil {
-		return 0, err
+// @Description: 处理文件上传请求并上传到R2
+// @since 2024-09-12 18:44:28
+func (l *CTestLogic) UploadFileToR2(file multipart.File, fileExt string, uploadScene int) (string, error) {
+	contentType := "application/octet-stream"
+	switch fileExt {
+	case "webp":
+		contentType = "image/webp"
+	case "jpg", "jpeg":
+		contentType = "image/jpeg"
+	case "png":
+		contentType = "image/png"
+	case "gif":
+		contentType = "image/gif"
+	default:
+		return "", fmt.Errorf("unsupported file extension: %s", fileExt)
 	}
 
+	// 读取文件内容
+	fileData, err := io.ReadAll(file)
+	if err != nil {
+		return "", fmt.Errorf("failed to read file: %w", err)
+	}
+	commonReq := request.UploadPresignedUrlRequest{
+		UploadScene: uploadScene,
+		FileExt:     fileExt,
+	}
+	comLogic := commonLogic.NewCommonLogic(l.ctx, l.db)
+	commonResp := comLogic.UploadPresignedUrl(commonReq)
+	if comLogic.HasError() {
+		return "", comLogic.Error
+	}
+
+	signUrl := commonResp.PreSignedUrl
+	// 创建请求
 	r, err := http.NewRequest(http.MethodPut, signUrl, bytes.NewReader(fileData))
 	if err != nil {
-		return 0, err
+		return "", fmt.Errorf("failed to create request: %w", err)
 	}
 
-	contentType := "application/octet-stream"
-	if ext := filepath.Ext(filePath); ext != "" {
-		switch ext {
-		case ".webp":
-			contentType = "image/webp"
-		case ".jpg", ".jpeg":
-			contentType = "image/jpeg"
-		case ".png":
-			contentType = "image/png"
-		case ".gif":
-			contentType = "image/gif"
-		}
-	}
+	// 设置内容类型
 	r.Header.Set("Content-Type", contentType)
 	r.Header.Set("Access-Control-Allow-Origin", "*")
+	// 明确设置Content-Length，防止411错误
+	r.ContentLength = int64(len(fileData))
 
+	// 发送请求
 	client := &http.Client{}
 	resp, err := client.Do(r)
 	if err != nil {
-		return 0, err
+		return "", fmt.Errorf("failed to send request: %w", err)
 	}
 	defer resp.Body.Close()
 
+	// 检查响应状态
 	if resp.StatusCode != http.StatusOK {
-		return resp.StatusCode, fmt.Errorf("upload failed with status: %s", resp.Status)
+		// 读取错误响应内容以便调试
+		respBody, _ := io.ReadAll(resp.Body)
+		return "", fmt.Errorf("upload failed with status: %s, response: %s", resp.Status, string(respBody))
 	}
 
-	return resp.StatusCode, nil
+	return commonResp.EndpointUrl, nil
 }
