@@ -3,6 +3,7 @@ package common
 import (
 	"context"
 	"errors"
+	"fmt"
 	"ohayo/internal/common/global"
 	"ohayo/pkg/wechat"
 	"time"
@@ -27,13 +28,14 @@ func NewWxTokenCache(ctx context.Context) *WxTokenCache {
 	return &WxTokenCache{cli: wxIdent, BaseCache: BaseCache{ctx: ctx, rdb: global.Rds}}
 }
 
-// basicStableTokenKey 基础稳定令牌缓存键
-const basicStableTokenKey = "wx:basic_stable_token"
+func (c *WxTokenCache) getWxTokenKey() string {
+	return fmt.Sprintf(`%s%s`, global.RdsPrefix, "wx:basic_stable_token")
+}
 
 // GetBasicStableToken 获取基础稳定令牌缓存
 func (c *WxTokenCache) GetBasicStableToken() (string, error) {
 	// 从缓存中获取基础稳定令牌
-	token, err := c.rdb.Get(c.ctx, basicStableTokenKey).Result()
+	token, err := c.rdb.Get(c.ctx, c.getWxTokenKey()).Result()
 	if err != nil {
 		if !errors.Is(err, redis.Nil) {
 			return "", err
@@ -59,7 +61,7 @@ func (c *WxTokenCache) GetBasicStableToken() (string, error) {
 
 // SetBasicStableToken 设置基础稳定令牌缓存
 func (c *WxTokenCache) SetBasicStableToken(token string, expiresIn int) error {
-	err := c.rdb.Set(c.ctx, basicStableTokenKey, token, time.Duration(expiresIn)*time.Second).Err()
+	err := c.rdb.Set(c.ctx, c.getWxTokenKey(), token, time.Duration(expiresIn)*time.Second).Err()
 	if err != nil {
 		return err
 	}
