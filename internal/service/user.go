@@ -11,6 +11,7 @@ import (
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
 
+	"github.com/gookit/config/v2"
 	"gorm.io/gorm"
 )
 
@@ -425,4 +426,79 @@ func (s *UserService) GetUserIdsByFilter(param *UserSearchParam) ([]int, error) 
 	}
 
 	return allUserIDs, nil
+}
+
+// DeactivateUser
+// @Description: 注销用户
+// @receiver s
+// @param userId
+// @return error
+// @since 2024-09-12 18:44:28
+func (s *UserService) DeactivateUser(userId int) error {
+	user, err := s.GetUserById(userId)
+	if err != nil {
+		return err
+	}
+	if user.DeactivateTime != 0 {
+		return errors.New("用户已申请注销")
+	}
+	return s.Update(&UserSearchParam{ID: userId}, map[string]interface{}{
+		"deactivate_time": utils.UnixTs() + config.Int("user_deactivate_time"),
+	})
+}
+
+// UnDeactivateUser
+// @Description: 取消注销用户
+// @receiver s
+// @param userId
+// @return error
+// @since 2024-09-12 18:44:28
+func (s *UserService) UnDeactivateUser(userId int) error {
+	user, err := s.GetUserById(userId)
+	if err != nil {
+		return err
+	}
+	if user.DeactivateTime == 0 {
+		return errors.New("用户未申请注销")
+	}
+	return s.Update(&UserSearchParam{ID: userId}, map[string]interface{}{
+		"deactivate_time": 0,
+	})
+}
+
+// MakeUserDeactivate
+// @Description: 正式注销用户
+// @receiver s
+// @param userId
+// @return error
+// @since 2024-09-12 18:44:28
+func (s *UserService) MakeUserDeactivate(userId int) error {
+	err := s.UpdateUserInfo(userId, map[string]interface{}{
+		"status": model.UserStatusDeactivate,
+	})
+	if err != nil {
+		return err
+	}
+	// 删除用户相关数据
+	err = s.db.Where("id=?", userId).Delete(&model.User{}).Error
+	if err != nil {
+		return err
+	}
+	// 删除用户聊天角色
+	err = s.db.Where("user_id=?", userId).Delete(&model.UserLoginWay{}).Error
+	if err != nil {
+		return err
+	}
+	// 删除用户个人信息
+	err = s.db.Where("user_id=?", userId).Delete(&model.UserProfile{}).Error
+	if err != nil {
+		return err
+	}
+	// 删除用户报名记录
+	err = s.db.Where("user_id=?", userId).Delete(&model.UserSignUp{}).Error
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

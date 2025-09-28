@@ -16,6 +16,7 @@ import (
 	"github.com/gofrs/uuid"
 	"github.com/golang-module/carbon/v2"
 	"github.com/gookit/config/v2"
+	"gorm.io/gorm"
 )
 
 /**
@@ -122,6 +123,19 @@ func UserAuthMiddleware() gin.HandlerFunc {
 		userInfo, err := service.NewUserService(ctx, global.DB).GetUserById(userId)
 		if err != nil {
 			userTokenAuthFail(ctx, err.Error())
+			return
+		}
+
+		if userInfo.DeactivateTime > utils.UnixTs() {
+			_ = tokenCache.DeleteToken(userId, tokenType)
+			err = global.DB.Transaction(func(tx *gorm.DB) error {
+				return service.NewUserService(ctx, tx).MakeUserDeactivate(userId)
+			})
+			if err != nil {
+				userTokenAuthFail(ctx, err.Error())
+				return
+			}
+			userTokenAuthFail(ctx, `账号已注销`)
 			return
 		}
 

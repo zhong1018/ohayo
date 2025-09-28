@@ -15,4 +15,7 @@ func UserRouter(group *gin.RouterGroup) {
 	userGroup.POST(`logout`, mapp.Logout)
 	userGroup.POST(`submit_profile`, mapp.SubmitUserProfile)
 	userGroup.GET(`job_config`, mapp.GetAllJobConfig)
+	userGroup.GET(`deactivate`, mapp.DeactivateUser)
+	userGroup.GET(`undeactivate`, mapp.UnDeactivateUser)
+	userGroup.GET(`info`, mapp.UserInfo)
 }

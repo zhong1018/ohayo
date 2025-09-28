@@ -57,7 +57,7 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 		UserAgent:  header.UserAgent,
 	}
 
-	userInfo, isNewUser, isSysErr, err := userAuthService.UserLogin(loginArgs)
+	userInfo, _, isSysErr, err := userAuthService.UserLogin(loginArgs)
 	if err != nil {
 		if isSysErr {
 			l.SetSysError(err)
@@ -97,10 +97,6 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	// 组装返回数据
 	loginResp.Token = token
 	loginResp.UserId = userID
-	loginResp.Name = userInfo.Name
-	loginResp.IsSubmitProfile = userInfo.IsSubmitProfile
-	loginResp.IsNew = isNewUser
-	loginResp.CreateTime = userInfo.CreateTime
 
 	return loginResp
 }

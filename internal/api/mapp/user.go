@@ -5,6 +5,7 @@ import (
 
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
+	logicUser "ohayo/internal/logic/mapp/user"
 	logic "ohayo/internal/logic/mapp/user_profile"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
@@ -65,4 +66,78 @@ func GetAllJobConfig(ctx *gin.Context) {
 		return
 	}
 	resp.OkWithData(ctx, list)
+}
+
+// 注销用户 godoc
+// @Summary 注销用户
+// @Description 注销用户接口
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/deactivate [get]
+// @since 2024-09-12 18:44:28
+func DeactivateUser(ctx *gin.Context) {
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := logicUser.NewUserLogic(ctx, tx)
+		err := logic.DeactivateUser(request.GetUserId(ctx))
+		if err != nil {
+			return err
+		}
+		resp.Ok(ctx)
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+}
+
+// UnDeactivateUser godoc
+// @Summary 取消注销用户
+// @Description 取消注销用户接口
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/undeactivate [get]
+// @since 2024-09-12 18:44:28
+func UnDeactivateUser(ctx *gin.Context) {
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := logicUser.NewUserLogic(ctx, tx)
+		err := logic.UnDeactivateUser(request.GetUserId(ctx))
+		if err != nil {
+			return err
+		}
+		resp.Ok(ctx)
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+}
+
+// GetUserInfo godoc
+// @Summary 获取用户信息
+// @Description 获取用户信息接口
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=mapp.UserInfoResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/info [get]
+// @since 2024-09-12 18:44:28
+func UserInfo(ctx *gin.Context) {
+	logic := logicUser.NewUserLogic(ctx, global.DB)
+	userInfo, err := logic.GetUserInfo(request.GetUserId(ctx))
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, userInfo)
 }

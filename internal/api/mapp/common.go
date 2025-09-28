@@ -44,12 +44,12 @@ func UploadPresignedUrl(ctx *gin.Context) {
 // GetJSSdkTicket
 // @Summary 获取JS-SDK票据
 // @Description 获取JS-SDK票据
-// @Tags 通用
+// @Tags 配置-无需鉴权
 // @Accept json
 // @Produce json
 // @Success 200 {object} resp.Response{data=string} "成功"
 // @Failure 400 {object} resp.Response "失败"
-// @Router /common/js_sdk_ticket [get]
+// @Router /config/js_sdk_ticket [get]
 // @since 2025-06-03 11:03:34
 func GetJSSdkTicket(ctx *gin.Context) {
 

@@ -32,6 +32,7 @@
         "min_idle_conns": 4,
         "prefix": "ohayo:sample"
     },
+    "user_deactivate_time": 1296000,
     "activity_product_title": "「Ohayo活动报名费」",
     "wechat": {
         "app_id": "app_id",

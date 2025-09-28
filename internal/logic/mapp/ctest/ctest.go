@@ -56,7 +56,7 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 		UserAgent:  header.UserAgent,
 	}
 
-	userInfo, isNewUser, isSysErr, err := userAuthService.CTestLogin(loginArgs)
+	userInfo, _, isSysErr, err := userAuthService.CTestLogin(loginArgs)
 	if err != nil {
 		if isSysErr {
 			l.SetSysError(err)
@@ -96,10 +96,6 @@ func (l *CTestLogic) CTestLogin(header request.HeaderManager, req request.LoginR
 	// 组装返回数据
 	loginResp.Token = token
 	loginResp.UserId = userID
-	loginResp.IsSubmitProfile = userInfo.IsSubmitProfile
-	loginResp.Name = userInfo.Name
-	loginResp.IsNew = isNewUser
-	loginResp.CreateTime = userInfo.CreateTime
 
 	return loginResp
 }
