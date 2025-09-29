@@ -6,6 +6,7 @@ import (
 	"fmt"
 	_const "ohayo/internal/common/consts"
 	"ohayo/pkg/utils"
+	"ohayo/pkg/wslogger"
 	"time"
 
 	"ohayo/internal/factory/payment"
@@ -187,6 +188,8 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 		if err != nil {
 			return "", err
 		}
+		wslogger.Custom("get_prepay_id", fmt.Sprintf("sign_up_id=%d,user_id=%d, activity_id=%d, prepay_id=%s, order_sn=%s, price=%f",
+			userSignUp.ID, userSignUp.UserID, userSignUp.ActivityID, prepayID, orderSn, price))
 		userSignUp.PrepayID = prepayID
 		userSignUp.OrderSn = orderSn
 		userSignUp.PrepayPrice = float64(price)
