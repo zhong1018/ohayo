@@ -92,7 +92,7 @@ func GetOAuthUrl(ctx *gin.Context) {
 // @Produce json
 // @Param file formData file true "上传的文件"
 // @Param upload_scene formData string true "上传场景 1.用户个人信息图片 2.活动banner 3.职业配置icon"
-// @Success 200 {object} resp.Response{data=int} "成功，返回HTTP状态码"
+// @Success 200 {object} resp.Response{data=string} "成功，返回HTTP状态码"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Failure 500 {object} resp.Response "服务器内部错误"
 // @Router /ctest/upload_file_to_r2 [post]

@@ -3,8 +3,9 @@ package model
 import "gorm.io/plugin/soft_delete"
 
 const (
-	UserSignUpStatusUncompleted = 1 // 未完成
-	UserSignUpStatusCompleted   = 2 // 已完成
+	UserNoSignUped              = 0 // 未报名
+	UserSignUpStatusUncompleted = 1 // 已报名（未完成付款）
+	UserSignUpStatusCompleted   = 2 // 已完成（已完成付款）
 )
 
 const TableNameUserSignUp = "user_sign_up"

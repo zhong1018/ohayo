@@ -20,32 +20,22 @@ func NewUserSignUpService(ctx context.Context, db *gorm.DB) *UserSignUpService {
 	return &UserSignUpService{BaseService: BaseService{db: db, ctx: ctx}}
 }
 
-// GetUserSignUpedActivityIds
-func (s *UserSignUpService) GetUserSignUpedActivityIds(userId int) []int {
+// GetUserSignUpedStatusMap
+func (s *UserSignUpService) GetUserSignUpedStatusMap(userId int) map[int]int {
 	if userId <= 0 {
-		return []int{}
+		return map[int]int{}
 	}
-	var activityIds []int
-	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ? and status = ?", userId, model.UserSignUpStatusCompleted).Pluck("activity_id", &activityIds).Error
+	var userSignUps []model.UserSignUp
+	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ?", userId).Find(&userSignUps).Error
 	if err != nil {
-		wslogger.Errorf("GetUserSignUpedActivityIds err: %v", err)
-		return nil
+		wslogger.Errorf("GetUserSignUpedStatusMap err: %v", err)
+		return map[int]int{}
 	}
-	return activityIds
-}
-
-// GetOfflineUserSignUpedActivityIds
-func (s *UserSignUpService) GetOfflineUserSignUpedActivityIds(userId int) []int {
-	if userId <= 0 {
-		return []int{}
+	statusMap := map[int]int{}
+	for _, userSignUp := range userSignUps {
+		statusMap[userSignUp.ActivityID] = userSignUp.Status
 	}
-	var activityIds []int
-	err := s.db.Model(&model.UserSignUp{}).Where("user_id = ?", userId).Pluck("activity_id", &activityIds).Error
-	if err != nil {
-		wslogger.Errorf("GetUserSignUpedActivityIds err: %v", err)
-		return nil
-	}
-	return activityIds
+	return statusMap
 }
 
 // GetUserSignUp

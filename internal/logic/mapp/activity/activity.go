@@ -3,9 +3,7 @@ package activity
 import (
 	"context"
 
-	_const "ohayo/internal/common/consts"
-
-	"ohayo/pkg/utils"
+	"ohayo/internal/model"
 
 	"gorm.io/gorm"
 
@@ -41,13 +39,12 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		l.AddError(err)
 		return nil, err
 	}
-	signedAvtIds := service.NewUserSignUpService(l.ctx, l.db).GetOfflineUserSignUpedActivityIds(req.UserId)
-
+	signUpStatusMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedStatusMap(req.UserId)
 	var respList []*response.ActivityItem
 	for _, item := range list {
-		isSignUped := _const.No
-		if utils.InArray(item.ID, signedAvtIds) {
-			isSignUped = _const.Yes
+		signUpStatus := model.UserNoSignUped
+		if status, ok := signUpStatusMap[item.ID]; ok {
+			signUpStatus = status
 		}
 		respList = append(respList, &response.ActivityItem{
 			ID:           item.ID,
@@ -55,7 +52,7 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 			Location:     item.Location,
 			Desc:         item.Desc,
 			Status:       item.Status,
-			IsSignUped:   isSignUped,
+			SignUpStatus: signUpStatus,
 			SignUpLimit:  item.SignUpLimit,
 			SignUpCount:  item.SignUpCount,
 			BannerImg:    item.BannerImg,
@@ -83,9 +80,9 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 		l.AddError(err)
 		return nil, err
 	}
-	isSignUped := _const.No
+	signUpStatus := model.UserNoSignUped
 	if userSignUp != nil {
-		isSignUped = _const.Yes
+		signUpStatus = userSignUp.Status
 	}
 
 	return &response.ActivityItem{
@@ -94,7 +91,7 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 		Location:     item.Location,
 		Desc:         item.Desc,
 		Status:       item.Status,
-		IsSignUped:   isSignUped,
+		SignUpStatus: signUpStatus,
 		SignUpLimit:  item.SignUpLimit,
 		SignUpCount:  item.SignUpCount,
 		BannerImg:    item.BannerImg,
