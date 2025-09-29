@@ -194,7 +194,7 @@ func (s *UserAuthService) UserLogin(loginArgs UserLoginArgs) (userInfo *model.Us
 		userInfo, isNewUser, err = userService.AddRegisterUser(
 			loginArgs.IpCountry,
 			loginArgs.Ip,
-			loginArgs.DeviceUDID,
+			openId,
 			thirdUser.DisplayName,
 			thirdUser.AvatarUrl,
 			thirdUser.LoginName,

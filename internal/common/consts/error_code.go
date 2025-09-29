@@ -16,6 +16,7 @@ const MaintenanceCode = 3000
 // 支付相关
 const AppNotAllowRechargeErrorCode = 11000
 const AppNotAllowPayFirstProductErrorCode = 11001
+const UserProfileSubmitErrorCode = 11002
 
 // 后台错误码 从21000开始
 // 后台-角色相关
@@ -29,4 +30,5 @@ var ErrMsgCodeMap = map[string]int{
 	"角色状态错误":       ManageCharacterStatusErrorCode,
 	"该用户不允许充值":     AppNotAllowRechargeErrorCode,
 	"不符合首充产品购买条件":  AppNotAllowPayFirstProductErrorCode,
+	"请勿重复提交个人信息":   UserProfileSubmitErrorCode,
 }

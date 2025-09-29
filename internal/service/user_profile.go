@@ -30,7 +30,7 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		return err
 	}
 	if user.IsSubmitProfile == _const.Yes {
-		return errors.New("个人信息已提交 请勿重复提交")
+		return errors.New("请勿重复提交个人信息")
 	}
 	job, err := NewJobConfigService(s.ctx, s.db).GetJobConfigById(req.JobId)
 	if err != nil {

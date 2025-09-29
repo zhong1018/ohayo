@@ -135,7 +135,7 @@ func UserAuthMiddleware() gin.HandlerFunc {
 				userTokenAuthFail(ctx, err.Error())
 				return
 			}
-			userTokenAuthFail(ctx, `账号已注销`)
+			userTokenAuthFail(ctx)
 			return
 		}
 
