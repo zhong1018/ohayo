@@ -23,7 +23,7 @@ type UserProfile struct {
 	JobName        string                `gorm:"column:job_name;type:varchar(255);not null;default ''" json:"job_name"`         // 职业名称
 	IncomeType     int                   `gorm:"column:income_type;type:tinyint;not null;default 0" json:"income_type"`         // 收入类型 1.1000元以下 2.1000-2000元 3.2000-3000元 4.3000-5000元 5.5000元以上
 	Email          string                `gorm:"column:email;type:varchar(255);not null;default ''" json:"email"`               // 邮箱
-	Remark         string                `gorm:"column:remark;type:varchar(255);not null;default ''" json:"remark"`             // 补充说明
+	Remark         string                `gorm:"column:remark;type:varchar(511);not null;default ''" json:"remark"`             // 补充说明
 	Images         string                `gorm:"column:images;type:varchar(255);not null;default ''" json:"images"`             // 个人图片列表
 	CreateTime     int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`        // 创建时间
 	UpdateTime     int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`        // 更新时间
