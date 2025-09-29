@@ -26,7 +26,7 @@ type ActivityItem struct {
 	SignUpCount  int     `gorm:"column:sign_up_count;type:int;not null;default:0;comment:已报名人数" json:"sign_up_count"`                     // 已报名人数
 	BannerImg    string  `gorm:"type:varchar(255);not null;comment:背景图片" json:"banner_img"`                                               // 活动背景图片
 	Status       int     `gorm:"column:status;type:tinyint;not null;default 0;comment:活动状态 1.进行中 2.截止报名 3.已结束" json:"status"`             // 活动状态 1.进行中 2.截止报名 3.已结束
-	SignUpStatus int    `gorm:"column:sign_up_status;type:tinyint;not null;default 0;comment:报名状态 1.已报名 2.未报名" json:"sign_up_status"` // 报名状态 0.未报名 1.已报名（未付款） 2.已报名（已付款）
+	SignUpStatus int     `gorm:"column:sign_up_status;type:tinyint;not null;default 0;comment:报名状态 1.已报名 2.未报名" json:"sign_up_status"`    // 用户报名状态 0.未报名 1.已报名（未付款） 2.已报名（已付款）
 	ManPrice     float64 `gorm:"column:man_price;type:decimal(10,2);not null;default:0.00;comment:男生报名费用" json:"man_price"`               // 男生报名费用
 	ManPriceJp   float64 `gorm:"column:man_price_jp;type:decimal(10,2);not null;default:0.00;comment:男生报名费用（日元）" json:"man_price_jp"`     // 男生报名费用（日元）
 	WomanPrice   float64 `gorm:"column:woman_price;type:decimal(10,2);not null;default:0.00;comment:女生报名费用" json:"woman_price"`           // 女生报名费用

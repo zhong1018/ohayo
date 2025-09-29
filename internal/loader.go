@@ -3,6 +3,7 @@ package internal
 import (
 	"fmt"
 
+	"ohayo/internal/router/manage"
 	"ohayo/internal/router/mapp"
 
 	"github.com/gin-gonic/gin"
@@ -47,6 +48,16 @@ func initRouter(ctx *cli.Context) *router.Router {
 	})
 
 	switch ctx.String(`g`) {
+	case `manage`:
+		r.IncludeRouter(`/`,
+			manage.AuthRouter,
+		)
+
+		// 需鉴权接口
+		r.Router.Use(middleware.Cors(), middleware.AdminAuthMiddleware())
+		r.IncludeRouter(`/`,
+			manage.AdminRouter,
+		)
 	case `mapp`:
 		r.Router.Use(middleware.Cors(), middleware.AppBaseMiddleware())
 		// 对外开放接口
