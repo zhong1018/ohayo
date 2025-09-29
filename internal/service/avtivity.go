@@ -171,16 +171,16 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 		if err != nil {
 			return "", err
 		}
-		var price int
+		var price float64
 		if userSignUp.User.Gender == model.UserProfileGenderMale {
-			price = int(userSignUp.Activity.ManPrice)
+			price = userSignUp.Activity.ManPrice
 		} else {
-			price = int(userSignUp.Activity.WomanPrice)
+			price = userSignUp.Activity.WomanPrice
 		}
 		prepayID, err := wxPayCli.CreateJsapiOrder(s.ctx, &payment.WechatOrderInfo{
 			OpenID:      userSignUp.User.Udid,
 			OutTradeNo:  orderSn,
-			Amount:      price * 100,
+			Amount:      int(price) * 100,
 			Description: config.String("activity_product_title", "活动报名费"),
 			TimeExpire:  timeNow + int(config.Int64("wechat.pay_expire_time")),
 		})
@@ -189,6 +189,7 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 		}
 		userSignUp.PrepayID = prepayID
 		userSignUp.OrderSn = orderSn
+		userSignUp.PrepayPrice = float64(price)
 		userSignUp.PrepayCreateTime = timeNow
 		if err = s.db.Save(userSignUp).Error; err != nil {
 			return "", err

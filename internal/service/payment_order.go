@@ -54,28 +54,21 @@ func (s *PaymentOrderService) TransactionIdIsExistOrder(transactionId string) (b
 // PaymentSuccessCreateOrder 支付成功创建订单
 func (s *PaymentOrderService) PaymentSuccessCreateOrder(payType int, transactionInfo *wechat.V3DecryptPayResult) (int, error) {
 	var userSignUp model.UserSignUp
-	if err := s.db.Preload("Activity").Where("order_sn = ?", transactionInfo.OutTradeNo).First(&userSignUp).Error; err != nil {
+	if err := s.db.Preload("User").Where("order_sn = ?", transactionInfo.OutTradeNo).First(&userSignUp).Error; err != nil {
 		return 0, err
 	}
 	if userSignUp.User.Udid != transactionInfo.Payer.Openid {
 		return 0, fmt.Errorf("用户 %s 与订单 %s 不一致", transactionInfo.Payer.Openid, userSignUp.User.Udid)
 	}
-
 	// 创建订单
 	orderSource := model.OrderSourceWeb
-	var price float64
-	if userSignUp.User.Gender == model.UserProfileGenderMale {
-		price = userSignUp.Activity.ManPrice
-	} else {
-		price = userSignUp.Activity.WomanPrice
-	}
 	// 创建订单
 	orderInfo, err := s.CreatePayOrder(
 		model.OrderTypeActivitySignUp,
 		userSignUp.UserID,
 		orderSource,
 		payType,
-		price,
+		userSignUp.PrepayPrice,
 		userSignUp.Activity,
 		transactionInfo,
 	)

@@ -15,7 +15,6 @@ import (
 // @Tags 管理员
 // @Accept json
 // @Produce json
-// @Security ApiKeyAuth
 // @Success 200 {object} resp.Response{data=manage.AdminInfoResp} "成功"
 // @Failure 400 {object} resp.Response "失败"
 // @Router /manage/admin/info [get]
