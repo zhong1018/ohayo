@@ -157,6 +157,10 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	if userSignUp.Activity.Status != model.ActivityStatusOpen {
 		return errors.New("活动截止报名或已结束 无法报名")
 	}
+	// 增加报名人数
+	if err := s.AddSignUpNum(userSignUp.ActivityID, 1); err != nil {
+		return err
+	}
 
 	return nil
 }
@@ -204,5 +208,5 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 
 // AddSignUpNum 活动报名人数+1
 func (s *ActivityService) AddSignUpNum(activityId int, num int) error {
-	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update("sign_up_num", gorm.Expr("sign_up_num + ?", num)).Error
+	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update("sign_up_count", gorm.Expr("sign_up_count + ?", num)).Error
 }

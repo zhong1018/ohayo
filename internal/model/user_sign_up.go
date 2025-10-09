@@ -14,7 +14,7 @@ type UserSignUp struct {
 	ID               int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`                                     // 主键ID
 	UserID           int                   `gorm:"column:user_id;type:int;not null;index:idx_user_id,priority:1" json:"user_id"`                   // 用户ID
 	ActivityID       int                   `gorm:"column:activity_id;type:int;not null;index:idx_activity_id,priority:1" json:"activity_id"`       // 活动ID
-	PrepayID         string                `gorm:"column:prepay_id;type:int;not null;default 0" json:"prepay_id"`                                  // 预订单ID
+	PrepayID         string                `gorm:"column:prepay_id;type:varchar(255);not null;default ''" json:"prepay_id"`                                  // 预订单ID
 	PrepayPrice      float64               `gorm:"column:prepay_price;type:decimal(10,2);not null;default:0.00;comment:预订单金额" json:"prepay_price"` // 预订单金额
 	PrepayCreateTime int                   `gorm:"column:prepay_create_time;type:int;not null;default 0" json:"prepay_create_time"`                // 预订单创建时间
 	OrderSn          string                `gorm:"column:order_sn;type:varchar(255);not null;default ''" json:"order_sn"`                          // 订单号 每次预订单生成的时候重新生成

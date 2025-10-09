@@ -15,6 +15,7 @@ import (
 const (
 	UploadSceneUserProfile    = 1 // 用户个人信息图片
 	UploadSceneActivityBanner = 2 // 活动banner
+	UploadJobConfigIcon       = 3 // 职业配置图标
 )
 
 var (
@@ -85,6 +86,8 @@ func (r *CloudflareR2) UploadPresignedUrl(fileExt string, uploadScene int) (stri
 		objectKey = "user_profile/" + objectKey
 	case UploadSceneActivityBanner:
 		objectKey = "activity_banner/" + objectKey
+	case UploadJobConfigIcon:
+		objectKey = "job_config_icon/" + objectKey
 	default:
 		return "", "", fmt.Errorf("不允许的上传场景: %d", uploadScene)
 	}
