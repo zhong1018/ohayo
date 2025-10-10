@@ -157,13 +157,84 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	if userSignUp.Activity.Status != model.ActivityStatusOpen {
 		return errors.New("活动截止报名或已结束 无法报名")
 	}
+
+	isUserFake := userSignUp.User.IsFake
+	if isUserFake == _const.Yes {
+		return errors.New("虚拟用户无法报名")
+	}
+
+	if userSignUp.User.Gender == model.UserProfileGenderMale {
+		if userSignUp.Activity.ManSignUpCount+1 >= userSignUp.Activity.ManSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
+		if userSignUp.Activity.ManSignUpCount+1 >= userSignUp.Activity.ManSignUpFakeCount {
+			err = s.DeleteUserSignUp(userSignUp)
+			if err != nil {
+				return err
+			}
+		}
+	} else {
+		if userSignUp.Activity.WomanSignUpCount+1 >= userSignUp.Activity.WomanSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
+		if userSignUp.Activity.WomanSignUpCount+1 >= userSignUp.Activity.WomanSignUpFakeCount {
+			err = s.DeleteUserSignUp(userSignUp)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
 	// 增加报名人数
-	if err := s.AddSignUpNum(userSignUp.ActivityID, 1); err != nil {
+	if err := s.AddSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
 		return err
 	}
 
 	return nil
 }
+
+// 虚拟用户报名
+func (s *ActivityService) SignUpActivityFake(req requestMapp.SignUpActivityReq) error {
+	userSignUp, err := s.GetOrCreateUserSign(req.UserId, req.ActivityId)
+	if err != nil {
+		return err
+	}
+
+	if userSignUp.User.IsSubmitProfile == _const.No {
+		return errors.New("未填写个人信息，无法报名")
+	}
+
+	if userSignUp.Activity == nil {
+		return errors.New("活动不存在")
+	}
+
+	if userSignUp.Activity.Status != model.ActivityStatusOpen {
+		return errors.New("活动截止报名或已结束 无法报名")
+	}
+
+	isUserFake := userSignUp.User.IsFake
+	if isUserFake == _const.No {
+		return errors.New("非虚拟用户无法报名")
+	}
+
+	if userSignUp.User.Gender == model.UserProfileGenderMale {
+		if userSignUp.Activity.ManSignUpFakeCount+1 >= userSignUp.Activity.ManSignUpFakeLimit {
+			return errors.New("此性别虚拟报名人数已达上限")
+		}
+	} else {
+		if userSignUp.Activity.WomanSignUpFakeCount+1 >= userSignUp.Activity.WomanSignUpFakeLimit {
+			return errors.New("此性别虚拟报名人数已达上限")
+		}
+	}
+
+	// 增加报名人数
+	if err := s.AddSignUpFakeNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 
 // 获取预订单ID
 func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, error) {
@@ -206,7 +277,49 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 	return userSignUp.PrepayID, nil
 }
 
-// AddSignUpNum 活动报名人数+1
-func (s *ActivityService) AddSignUpNum(activityId int, num int) error {
-	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update("sign_up_count", gorm.Expr("sign_up_count + ?", num)).Error
+// AddSignUpNumWithGender 活动报名人数+1（根据性别）
+func (s *ActivityService) AddSignUpNumWithGender(activityId int, num int, gender int) error {
+	var field string
+	if gender == model.UserProfileGenderMale {
+		field = "man_sign_up_count"
+	} else {
+		field = "woman_sign_up_count"
+	}
+	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update(field, gorm.Expr(field+" + ?", num)).Error
+}
+
+// AddSignUpNumWithGender 活动虚拟报名人数+1（根据性别）
+func (s *ActivityService) AddSignUpFakeNumWithGender(activityId int, num int, gender int) error {
+	var field string
+	if gender == model.UserProfileGenderMale {
+		field = "man_sign_up_fake_count"
+	} else {
+		field = "woman_sign_up_fake_count"
+	}
+	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update(field, gorm.Expr(field+" + ?", num)).Error
+}
+
+// DeleteUserSignUp 删除用户报名记录（虚拟报名）
+func (s *ActivityService) DeleteUserSignUp(userSignUp *model.UserSignUp) error {
+	// 删除虚拟报名记录
+	if err := s.db.Delete(&model.UserSignUp{}, "user_id = ? AND activity_id = ?", userSignUp.UserID, userSignUp.ActivityID).Error; err != nil {
+		return err
+	}
+	// 减少虚拟报名人数
+	if err := s.SubSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// 减少虚拟报名人数（根据性别）
+func (s *ActivityService) SubSignUpNumWithGender(activityId int, num int, gender int) error {
+	var field string
+	if gender == model.UserProfileGenderMale {
+		field = "man_sign_up_fake_count"
+	} else {
+		field = "woman_sign_up_fake_count"
+	}
+	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update(field, gorm.Expr(field+" - ?", num)).Error
 }

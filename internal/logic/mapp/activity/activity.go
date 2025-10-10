@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	"encoding/json"
 
 	"ohayo/internal/model"
 
@@ -40,28 +41,50 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		return nil, err
 	}
 	signUpStatusMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedStatusMap(req.UserId)
+	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(req.UserId, list)
 	var respList []*response.ActivityItem
 	for _, item := range list {
 		signUpStatus := model.UserNoSignUped
 		if status, ok := signUpStatusMap[item.ID]; ok {
 			signUpStatus = status
 		}
+		var profileItems []*response.UserProfileItem
+		if _, ok := signUpUserProfileMap[item.ID]; ok {
+			for _, profile := range signUpUserProfileMap[item.ID] {
+				var images []string
+				err = json.Unmarshal([]byte(profile.Images), &images)
+				if err != nil {
+					l.AddError(err)
+					return nil, err
+				}
+				profileItems = append(profileItems, &response.UserProfileItem{
+					ID:       profile.ID,
+					UserID:   profile.UserID,
+					Nickname: profile.Nickname,
+					Avatar:   images[0],
+					Gender:   profile.Gender,
+				})
+			}
+		}
 		respList = append(respList, &response.ActivityItem{
-			ID:           item.ID,
-			Title:        item.Title,
-			Location:     item.Location,
-			Desc:         item.Desc,
-			Status:       item.Status,
-			SignUpStatus: signUpStatus,
-			SignUpLimit:  item.SignUpLimit,
-			SignUpCount:  item.SignUpCount,
-			BannerImg:    item.BannerImg,
-			ManPrice:     item.ManPrice,
-			ManPriceJp:   item.ManPriceJp,
-			WomanPrice:   item.WomanPrice,
-			WomanPriceJp: item.WomanPriceJp,
-			StartTime:    item.StartTime,
-			EndTime:      item.EndTime,
+			ID:               item.ID,
+			Title:            item.Title,
+			Location:         item.Location,
+			Desc:             item.Desc,
+			Status:           item.Status,
+			SignUpStatus:     signUpStatus,
+			ManSignUpLimit:   item.ManSignUpLimit,
+			WomanSignUpLimit: item.WomanSignUpLimit,
+			ManSignUpCount:   item.ManSignUpCount,
+			WomanSignUpCount: item.WomanSignUpCount,
+			BannerImg:        item.BannerImg,
+			ManPrice:         item.ManPrice,
+			ManPriceJp:       item.ManPriceJp,
+			WomanPrice:       item.WomanPrice,
+			WomanPriceJp:     item.WomanPriceJp,
+			Profiles:         profileItems,
+			StartTime:        item.StartTime,
+			EndTime:          item.EndTime,
 		})
 	}
 	return respList, nil
@@ -84,23 +107,45 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 	if userSignUp != nil {
 		signUpStatus = userSignUp.Status
 	}
+	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(userId, []*model.Activity{item})
+	var profileItems []*response.UserProfileItem
+	if _, ok := signUpUserProfileMap[item.ID]; ok {
+		for _, profile := range signUpUserProfileMap[item.ID] {
+			var images []string
+			err = json.Unmarshal([]byte(profile.Images), &images)
+			if err != nil {
+				l.AddError(err)
+				return nil, err
+			}
+			profileItems = append(profileItems, &response.UserProfileItem{
+				ID:       profile.ID,
+				UserID:   profile.UserID,
+				Nickname: profile.Nickname,
+				Avatar:   images[0],
+				Gender:   profile.Gender,
+			})
+		}
+	}
 
 	return &response.ActivityItem{
-		ID:           item.ID,
-		Title:        item.Title,
-		Location:     item.Location,
-		Desc:         item.Desc,
-		Status:       item.Status,
-		SignUpStatus: signUpStatus,
-		SignUpLimit:  item.SignUpLimit,
-		SignUpCount:  item.SignUpCount,
-		BannerImg:    item.BannerImg,
-		ManPrice:     item.ManPrice,
-		ManPriceJp:   item.ManPriceJp,
-		WomanPrice:   item.WomanPrice,
-		WomanPriceJp: item.WomanPriceJp,
-		StartTime:    item.StartTime,
-		EndTime:      item.EndTime,
+		ID:               item.ID,
+		Title:            item.Title,
+		Location:         item.Location,
+		Desc:             item.Desc,
+		Status:           item.Status,
+		SignUpStatus:     signUpStatus,
+		ManSignUpLimit:   item.ManSignUpLimit,
+		WomanSignUpLimit: item.WomanSignUpLimit,
+		ManSignUpCount:   item.ManSignUpCount,
+		WomanSignUpCount: item.WomanSignUpCount,
+		BannerImg:        item.BannerImg,
+		ManPrice:         item.ManPrice,
+		ManPriceJp:       item.ManPriceJp,
+		WomanPrice:       item.WomanPrice,
+		WomanPriceJp:     item.WomanPriceJp,
+		Profiles:         profileItems,
+		StartTime:        item.StartTime,
+		EndTime:          item.EndTime,
 	}, nil
 }
 

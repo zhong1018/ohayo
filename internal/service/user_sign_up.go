@@ -38,6 +38,47 @@ func (s *UserSignUpService) GetUserSignUpedStatusMap(userId int) map[int]int {
 	return statusMap
 }
 
+// GetUserSignUpedProfileMap
+func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*model.Activity) map[int][]*model.UserProfile {
+	if len(activitys) <= 0 {
+		return map[int][]*model.UserProfile{}
+	}
+	userProfile, err := NewUserProfileService(s.ctx, s.db).GetUserProfile(userId)
+	if err != nil {
+		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)
+		return map[int][]*model.UserProfile{}
+	}
+	activityIds := []int{}
+	for _, activity := range activitys {
+		activityIds = append(activityIds, activity.ID)
+	}
+	var userSignUps []model.UserSignUp
+	var findOrder string
+	// 要根据user_profile的FindGender喜好进行排序 然后再按照is_fake 进行排序 最后按照报名时间进行排序
+	if userProfile.FindGender == model.UserProfileGenderMale {
+		findOrder = "user_profile.gender desc, "
+	} else {
+		findOrder = "user_profile.gender asc, "
+	}
+	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile").
+		Joins("left join user_profile ON user_sign_up.user_id = user_profile.user_id").
+		Where("activity_id in ?", activityIds).
+		Order(
+			findOrder+
+			"user_profile.is_fake desc, "+
+			"user_sign_up.created_at asc").
+		Find(&userSignUps).Error
+	if err != nil {
+		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)
+		return map[int][]*model.UserProfile{}
+	}
+	profileMap := map[int][]*model.UserProfile{}
+	for _, userSignUp := range userSignUps {
+		profileMap[userSignUp.ActivityID] = append(profileMap[userSignUp.ActivityID], userSignUp.UserProfile)
+	}
+	return profileMap
+}
+
 // GetUserSignUp
 func (s *UserSignUpService) GetUserSignUp(userId int, activityId int) (*model.UserSignUp, error) {
 	var userSignUp model.UserSignUp

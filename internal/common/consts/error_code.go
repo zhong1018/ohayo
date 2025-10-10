@@ -17,6 +17,7 @@ const MaintenanceCode = 3000
 const AppNotAllowRechargeErrorCode = 11000
 const AppNotAllowPayFirstProductErrorCode = 11001
 const UserProfileSubmitErrorCode = 11002
+const SignUpActivityGenderLimitErrorCode = 11003
 
 // 后台错误码 从21000开始
 // 后台-角色相关
@@ -31,4 +32,5 @@ var ErrMsgCodeMap = map[string]int{
 	"该用户不允许充值":     AppNotAllowRechargeErrorCode,
 	"不符合首充产品购买条件":  AppNotAllowPayFirstProductErrorCode,
 	"请勿重复提交个人信息":   UserProfileSubmitErrorCode,
+	"此性别报名人数已达上限":  SignUpActivityGenderLimitErrorCode,
 }

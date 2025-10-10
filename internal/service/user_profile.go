@@ -75,3 +75,13 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 			"gender":            req.Gender,
 		}).Error
 }
+
+// GetUserProfile 获取用户个人信息
+func (s *UserProfileService) GetUserProfile(userId int) (*model.UserProfile, error) {
+	var userProfile model.UserProfile
+	err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).First(&userProfile).Error
+	if err != nil {
+		return nil, err
+	}
+	return &userProfile, nil
+}
