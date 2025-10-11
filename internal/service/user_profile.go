@@ -62,6 +62,7 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		JobName:        req.JobName,
 		IncomeType:     req.IncomeType,
 		Email:          req.Email,
+		IsFake:         user.IsFake,
 		CreateTime:     timeNow,
 		UpdateTime:     timeNow,
 	}).Error
@@ -74,6 +75,21 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 			"is_submit_profile": _const.Yes,
 			"gender":            req.Gender,
 		}).Error
+}
+
+// UpdateProfileTag 更新用户标签
+func (s *UserProfileService) UpdateProfileTag(userId int, tags []string) error {
+	var item model.UserProfile
+	err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).First(&item).Error
+	if err != nil {
+		return err
+	}
+	err = NewProfileTagService(s.ctx, s.db).CreateUserProfileTags(item.ID, tags)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 // GetUserProfile 获取用户个人信息

@@ -1,7 +1,6 @@
 package handle_equity
 
 import (
-
 	"ohayo/internal/model"
 	"ohayo/internal/service"
 )
@@ -20,8 +19,12 @@ func (c *SignUp) OrderSuccess(orderInfo *model.PaymentOrder) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	user, err := service.NewUserService(c.ctx, c.db).GetUserById(orderInfo.UserID)
+	if err != nil {
+		return false, err
+	}
 	// 活动报名人数+1
-	err = service.NewActivityService(c.ctx, c.db).AddSignUpNum(orderInfo.ActivityID, 1)
+	err = service.NewActivityService(c.ctx, c.db).AddSignUpNumWithGender(orderInfo.ActivityID, 1, user.Gender)
 	if err != nil {
 		return false, err
 	}

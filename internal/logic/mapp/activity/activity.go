@@ -57,12 +57,17 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 					l.AddError(err)
 					return nil, err
 				}
+				tags := make([]string, 0)
+				for _, tag := range profile.ProfileTags {
+					tags = append(tags, tag.Title)
+				}
 				profileItems = append(profileItems, &response.UserProfileItem{
 					ID:       profile.ID,
 					UserID:   profile.UserID,
 					Nickname: profile.Nickname,
 					Avatar:   images[0],
 					Gender:   profile.Gender,
+					Tags:     tags,
 				})
 			}
 		}
@@ -117,12 +122,17 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 				l.AddError(err)
 				return nil, err
 			}
+			tags := make([]string, 0)
+			for _, tag := range profile.ProfileTags {
+				tags = append(tags, tag.Title)
+			}
 			profileItems = append(profileItems, &response.UserProfileItem{
 				ID:       profile.ID,
 				UserID:   profile.UserID,
 				Nickname: profile.Nickname,
 				Avatar:   images[0],
 				Gender:   profile.Gender,
+				Tags:     tags,
 			})
 		}
 	}
@@ -170,6 +180,18 @@ func (l *ActivityLogic) SignUpActivity(req request.SignUpActivityReq) string {
 func (l *ActivityLogic) SignUpActivityOffline(req request.SignUpActivityReq) {
 	sr := service.NewActivityService(l.ctx, l.db)
 	err := sr.SignUpActivityOffline(req)
+	if err != nil {
+		l.AddError(err)
+		return
+	}
+}
+
+// FakerSignUpActivity
+// @Description: 假报名活动
+// @since 2024-09-12 18:44:28
+func (l *ActivityLogic) FakerSignUpActivity(req request.FakerSignUpActivityReq) {
+	sr := service.NewActivityService(l.ctx, l.db)
+	err := sr.FakerSignUpActivity(req)
 	if err != nil {
 		l.AddError(err)
 		return

@@ -60,13 +60,13 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 	} else {
 		findOrder = "user_profile.gender asc, "
 	}
-	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile").
+	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
 		Joins("left join user_profile ON user_sign_up.user_id = user_profile.user_id").
-		Where("activity_id in ?", activityIds).
+		Where("activity_id in ? and status = ?", activityIds, model.UserSignUpStatusCompleted).
 		Order(
-			findOrder+
-			"user_profile.is_fake desc, "+
-			"user_sign_up.created_at asc").
+			findOrder +
+				"user_profile.is_fake desc, " +
+				"user_sign_up.create_time desc").
 		Find(&userSignUps).Error
 	if err != nil {
 		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)

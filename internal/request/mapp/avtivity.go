@@ -17,3 +17,9 @@ type SignUpActivityReq struct {
 	ActivityId int `json:"activity_id" validate:"required" message:"required:活动ID不能为空"`
 	UserId     int `json:"-"` // 用户ID
 }
+
+type FakerSignUpActivityReq struct {
+	ActivityId int `json:"activity_id" validate:"required" message:"required:活动ID不能为空"`
+	ManCount   int `json:"man_count"` // 假报名男生数
+	WoManCount int `json:"woman_count"` // 假报名女生数
+}

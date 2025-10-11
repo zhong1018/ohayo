@@ -91,7 +91,7 @@ profile.out
 /cmd/config.local.json
 /cmd/config.test.json
 /cmd/config.release.json
-/cmd/nepture
+/cmd/ohayo
 
 /vendor
 

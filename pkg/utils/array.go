@@ -2,8 +2,9 @@ package utils
 
 import (
 	"fmt"
+	"math/rand"
 	"reflect"
-	
+
 	"github.com/pkg/errors"
 )
 
@@ -24,7 +25,7 @@ func InArray(needle interface{}, haystack interface{}) bool {
 			}
 		}
 	}
-	
+
 	return false
 }
 
@@ -99,7 +100,7 @@ func UniqueArray[T element](arr []T) []T {
 	if l == 0 {
 		return arr
 	}
-	
+
 	rel := make([]T, 0, l)
 	for _, item := range arr {
 		_, ok := tmp[item]
@@ -109,6 +110,13 @@ func UniqueArray[T element](arr []T) []T {
 		tmp[item] = struct{}{}
 		rel = append(rel, item)
 	}
-	
+
 	return rel[:len(tmp)]
+}
+
+// Shuffle 打乱数组
+func Shuffle[T element](arr []T) {
+	rand.Shuffle(len(arr), func(i, j int) {
+		arr[i], arr[j] = arr[j], arr[i]
+	})
 }

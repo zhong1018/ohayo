@@ -44,4 +44,5 @@ type UserProfileItem struct {
 	Nickname string `gorm:"type:varchar(255);not null;comment:用户昵称" json:"nickname"`                          // 用户昵称
 	Avatar   string `gorm:"type:varchar(255);not null;comment:用户头像" json:"avatar"`                            // 用户头像
 	Gender   int    `gorm:"column:gender;type:tinyint;not null;default 0;comment:用户性别 1.男 2.女" json:"gender"` // 用户性别 1.男 2.女
+	Tags     []string `gorm:"-" json:"tags"`                                                                       // 用户标签
 }

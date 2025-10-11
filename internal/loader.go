@@ -66,6 +66,7 @@ func initRouter(ctx *cli.Context) *router.Router {
 			mapp.CallbackRouter,
 			mapp.CTestRouter,
 			mapp.ConfigRouter,
+			mapp.BackendRouter,
 		)
 		r.Router.Use(middleware.UserAuthMiddleware())
 		r.IncludeRouter(`/`,

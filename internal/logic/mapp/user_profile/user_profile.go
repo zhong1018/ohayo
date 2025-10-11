@@ -36,10 +36,24 @@ func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) erro
 	return service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
 }
 
+// UpdateProfileTag
+// @Description: 更新用户标签
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) UpdateProfileTag(userId int, tags []string) error {
+	return service.NewUserProfileService(l.ctx, l.db).UpdateProfileTag(userId, tags)
+}
+
 
 // GetAllJobConfig
 // @Description: 获取所有职业配置
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) GetAllJobConfig() ([]*model.JobConfig, error) {
 	return service.NewJobConfigService(l.ctx, l.db).GetAllOrderBySort()
+}
+
+// NewFakeUser
+// @Description: 新建一个假用户
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) NewFakeUser() (int, error) {
+	return service.NewUserService(l.ctx, l.db).NewFakeUser()
 }

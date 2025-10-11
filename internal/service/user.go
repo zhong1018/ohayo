@@ -11,6 +11,7 @@ import (
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
 
+	"github.com/gofrs/uuid"
 	"github.com/gookit/config/v2"
 	"gorm.io/gorm"
 )
@@ -247,6 +248,24 @@ func (s *UserService) upgradeGuestUser(user *model.User, countryId int, ip, nick
 	return user, nil
 }
 
+func (s *UserService) NewFakeUser() (int, error) {
+	countryId := NewCommonCountryService(s.ctx, s.db).GetDefaultCountryId()
+	udid := uuid.Must(uuid.NewV4()).String()
+	user, err := s.addNewUser(countryId, "", udid, "", "", 0)
+	if err != nil {
+		return 0, err
+	}
+	// 更新用户为马甲用户
+	err = s.UpdateUserInfo(user.ID, map[string]interface{}{
+		"is_fake": _const.Yes,
+	})
+	if err != nil {
+		return 0, err
+	}
+
+	return user.ID, nil
+}
+
 // addNewUser
 // @Description: 新增新用户
 // @receiver s
@@ -279,6 +298,7 @@ func (s *UserService) addNewUser(countryId int, ip, deviceUDID, nickName, avatar
 		RegisterIP:      ip,
 		RegisterTime:    nowTimestamp,
 		RegisterType:    registerType,
+		IsFake:          _const.No,
 		LastLoginIP:     "",
 		LastLoginTime:   0,
 		LastLoginType:   0,
