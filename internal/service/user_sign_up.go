@@ -66,7 +66,7 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 		Order(
 			findOrder +
 				"user_profile.is_fake desc, " +
-				"user_sign_up.create_time desc").
+				"user_sign_up.completed_time desc").
 		Find(&userSignUps).Error
 	if err != nil {
 		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)

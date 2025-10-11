@@ -316,6 +316,7 @@ func (s *ActivityService) SignUpActivityFake(req requestMapp.SignUpActivityReq) 
 	}
 	// 更新报名状态
 	userSignUp.Status = model.UserSignUpStatusCompleted
+	userSignUp.CompletedTime = int(time.Now().Unix())
 	if err := s.db.Save(userSignUp).Error; err != nil {
 		return err
 	}

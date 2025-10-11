@@ -19,6 +19,7 @@ type UserSignUp struct {
 	PrepayCreateTime int                   `gorm:"column:prepay_create_time;type:int;not null;default 0" json:"prepay_create_time"`                // 预订单创建时间
 	OrderSn          string                `gorm:"column:order_sn;type:varchar(255);not null;default ''" json:"order_sn"`                          // 订单号 每次预订单生成的时候重新生成
 	Status           int                   `gorm:"column:status;type:tinyint;not null;default 0" json:"status"`                                    // 报名状态 1.未完成（等待支付完成） 2.已完成
+	CompletedTime    int                   `gorm:"column:completed_time;type:int;not null;default 0" json:"completed_time"`                        // 报名完成时间
 	StatusTime       int                   `gorm:"column:status_time;type:int;not null;default 0" json:"status_time"`                              // 报名状态更新时间
 	CreateTime       int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"`                         // 创建时间
 	UpdateTime       int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"-"`                         // 更新时间
