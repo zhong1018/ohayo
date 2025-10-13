@@ -6,6 +6,7 @@ const (
 	UserNoSignUped              = 0 // 未报名
 	UserSignUpStatusUncompleted = 1 // 已报名（未完成付款）
 	UserSignUpStatusCompleted   = 2 // 已完成（已完成付款）
+	UserSignUpCanceled          = 3 // 已取消
 )
 
 const TableNameUserSignUp = "user_sign_up"

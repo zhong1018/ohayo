@@ -120,3 +120,42 @@ func UploadFileToR2(ctx *gin.Context) {
 	}
 	resp.OkWithData(ctx, statusCode)
 }
+
+// SignUpAfterPay
+// @Summary 报名活动(支付完成)
+// @Description 报名活动(支付完成)
+// @Tags Ctest
+// @Accept json
+// @Produce json
+// @Param data body request.SignUpAfterPayReq true "报名活动(支付完成)请求参数"
+// @Success 200 {object} resp.Response{data=string} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /ctest/sign_up_after_pay [post]
+func CtestSignUpAfterPay(ctx *gin.Context) {
+	req := request.SignUpAfterPayReq{}
+	if err := requestBase.ShouldBindForm(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	// 加锁防止并发提交
+	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId)
+	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId)
+
+	// 开启事务
+	err := global.DB.Transaction(func(tx *gorm.DB) error {
+		ctestLogic := ctest.NewCTestLogic(ctx, tx)
+		ctestLogic.SignUpAfterPay(req.ActivityId, req.UserId)
+		if ctestLogic.HasError() {
+			return ctestLogic.Error
+		}
+
+		resp.Ok(ctx)
+
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+	}
+}

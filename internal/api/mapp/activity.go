@@ -88,8 +88,8 @@ func SignUpActivity(ctx *gin.Context) {
 	}
 
 	// 加锁防止并发提交
-	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId, req.UserId)
-	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId, req.UserId)
+	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId)
+	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId)
 
 	var prepayID string
 	var err error
@@ -132,8 +132,8 @@ func SignUpActivityOffline(ctx *gin.Context) {
 	}
 
 	// 加锁防止并发提交
-	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId, req.UserId)
-	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId, req.UserId)
+	cache.NewUserSignUpCacheCache(ctx).GetUserSignUpLock(req.ActivityId)
+	defer cache.NewUserSignUpCacheCache(ctx).DelUserSignUpLock(req.ActivityId)
 
 	var err error
 	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

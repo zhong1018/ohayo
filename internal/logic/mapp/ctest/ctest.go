@@ -165,3 +165,16 @@ func (l *CTestLogic) UploadFileToR2(file multipart.File, fileExt string, uploadS
 
 	return commonResp.EndpointUrl, nil
 }
+
+// SignUpAfterPay
+// @Description: 报名活动(支付完成)
+// @since 2024-09-12 18:44:28
+func (l *CTestLogic) SignUpAfterPay(activityId int, userId int) error {
+	ctestService := service.NewActivityService(l.ctx, l.db)
+	err := ctestService.SignUpAfterPay(activityId, userId)
+	if err != nil {
+		l.AddError(err)
+		return err
+	}
+	return nil
+}

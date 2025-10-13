@@ -161,34 +161,42 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	}
 
 	if !isNew {
-		return errors.New("活动已报名")
+		return errors.New("活动已预报名")
 	}
 
-	isUserFake := userSignUp.User.IsFake
-	if isUserFake == _const.Yes {
+	if userSignUp.User.IsFake == _const.Yes {
 		return errors.New("虚拟用户无法报名")
 	}
 
+	return nil
+}
+
+// SignUpAfterPay 报名活动（线下付款后更新状态）
+func (s *ActivityService) SignUpAfterPay(activityId int, userId int) error {
+	userSignUp, _, err := s.GetOrCreateUserSign(userId, activityId)
+	if err != nil {
+		return err
+	}
+	if userSignUp.Status == model.UserSignUpStatusCompleted {
+		return errors.New("活动已报名")
+	}
+	if userSignUp.User.IsFake == _const.Yes {
+		return errors.New("虚拟用户无法报名")
+	}
 	if userSignUp.User.Gender == model.UserProfileGenderMale {
 		if userSignUp.Activity.ManSignUpCount+1 > userSignUp.Activity.ManSignUpLimit {
 			return errors.New("此性别报名人数已达上限")
-		}
-		if userSignUp.Activity.ManSignUpCount+1 > userSignUp.Activity.ManSignUpFakeCount && userSignUp.Activity.ManSignUpFakeCount > 0 {
-			// todo代码有问题
-			err = s.DeleteUserSignUp(userSignUp)
-			if err != nil {
-				return err
-			}
 		}
 	} else {
 		if userSignUp.Activity.WomanSignUpCount+1 > userSignUp.Activity.WomanSignUpLimit {
 			return errors.New("此性别报名人数已达上限")
 		}
-		if userSignUp.Activity.WomanSignUpCount+1 > userSignUp.Activity.WomanSignUpFakeCount && userSignUp.Activity.WomanSignUpFakeCount > 0 {
-			err = s.DeleteUserSignUp(userSignUp)
-			if err != nil {
-				return err
-			}
+	}
+
+	if userSignUp.Activity.ManSignUpCount+userSignUp.Activity.WomanSignUpCount+1 >= userSignUp.Activity.ManSignUpFakeCount+userSignUp.Activity.WomanSignUpCount {
+		err = s.DeleteFakerUserSignUp(userSignUp.ActivityID, userSignUp.User.Gender)
+		if err != nil {
+			return err
 		}
 	}
 
@@ -196,7 +204,85 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	if err := s.AddSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
 		return err
 	}
+	// 更新报名状态
+	return s.db.Model(&model.UserSignUp{}).Where("user_id = ? AND activity_id = ?", userId, activityId).Updates(map[string]interface{}{
+		"status":         model.UserSignUpStatusCompleted,
+		"completed_time": int(time.Now().Unix()),
+	}).Error
+}
 
+// 删除活动一个虚拟账号报名根据性别来 优先同性别删除
+func (s *ActivityService) DeleteFakerUserSignUp(activityId int, gender int) error {
+	manUsers, womanUsers, err := s.GetGenderFakeUser()
+	if err != nil {
+		return err
+	}
+	if len(manUsers) == 0 && len(womanUsers) == 0 {
+		return nil
+	}
+	userSignUp := &model.UserSignUp{}
+	var deleteGender int
+	if gender == model.UserProfileGenderMale {
+		userSignUp, err = s.GetOneAvitvityFakeSignUpByGender(activityId, manUsers)
+		if err != nil {
+			return err
+		}
+		if userSignUp.ID > 0 {
+			deleteGender = model.UserProfileGenderMale
+		} else {
+			userSignUp, err = s.GetOneAvitvityFakeSignUpByGender(activityId, womanUsers)
+			if err != nil {
+				return err
+			}
+			if userSignUp.ID > 0 {
+				deleteGender = model.UserProfileGenderFemale
+			}
+		}
+	} else {
+		userSignUp, err = s.GetOneAvitvityFakeSignUpByGender(activityId, womanUsers)
+		if err != nil {
+			return err
+		}
+		if userSignUp.ID > 0 {
+			deleteGender = model.UserProfileGenderFemale
+		} else {
+			userSignUp, err = s.GetOneAvitvityFakeSignUpByGender(activityId, manUsers)
+			if err != nil {
+				return err
+			}
+			if userSignUp.ID > 0 {
+				deleteGender = model.UserProfileGenderMale
+			}
+		}
+	}
+	if userSignUp.ID > 0 {
+		if err := s.DeleteUserSignUp(activityId, userSignUp.UserID, deleteGender); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// GetOneAvitvityFakeSignUpByGender 获取活动一个虚拟账号报名根据性别来
+func (s *ActivityService) GetOneAvitvityFakeSignUpByGender(activityId int, userIds []int) (*model.UserSignUp, error) {
+	var userSignUp model.UserSignUp
+	if len(userIds) == 0 {
+		return &userSignUp, nil
+	}
+	if err := s.db.Where("activity_id = ? AND user_id IN ?", activityId, userIds).First(&userSignUp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &userSignUp, nil
+		}
+		return nil, err
+	}
+	return &userSignUp, nil
+}
+
+// DeleteFakerUserSignUpByGender 删除活动一个虚拟账号报名根据性别来 优先同性别删除
+func (s *ActivityService) DeleteFakerUserSignUpByGender(userIds []int) error {
+	if err := s.db.Delete(&model.UserSignUp{}, "activity_id = ? AND user_id IN ?", userIds).Error; err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -208,7 +294,7 @@ func (s *ActivityService) FakerSignUpActivity(req requestMapp.FakerSignUpActivit
 	if manCount+womanCount == 0 {
 		return errors.New("请输入报名人数")
 	}
-	manUsers, womanUsers, err := s.GetGenderFakeUser(model.UserProfileGenderMale, manCount)
+	manUsers, womanUsers, err := s.GetGenderFakeUser()
 	if err != nil {
 		return err
 	}
@@ -238,6 +324,7 @@ func (s *ActivityService) FakerSignUpActivity(req requestMapp.FakerSignUpActivit
 	return nil
 }
 
+// ResetFakerUserSignUp 重置虚拟用户报名状态
 func (s *ActivityService) ResetFakerUserSignUp(activityId int, fakeUserIds []int) error {
 	if err := s.db.Delete(&model.UserSignUp{}, "activity_id = ? AND user_id IN ?", activityId, fakeUserIds).Error; err != nil {
 		return err
@@ -250,7 +337,7 @@ func (s *ActivityService) ResetFakerUserSignUp(activityId int, fakeUserIds []int
 }
 
 // 获取男生和女生的虚拟用户ID 并且打乱顺序
-func (s *ActivityService) GetGenderFakeUser(gender int, count int) ([]int, []int, error) {
+func (s *ActivityService) GetGenderFakeUser() ([]int, []int, error) {
 	var users []*model.User
 	if err := s.db.Model(&model.User{}).
 		Where("is_fake = ?", _const.Yes).
@@ -388,13 +475,13 @@ func (s *ActivityService) AddSignUpFakeNumWithGender(activityId int, num int, ge
 }
 
 // DeleteUserSignUp 删除用户报名记录（虚拟报名）
-func (s *ActivityService) DeleteUserSignUp(userSignUp *model.UserSignUp) error {
+func (s *ActivityService) DeleteUserSignUp(activityId int, userId int, gender int) error {
 	// 删除虚拟报名记录
-	if err := s.db.Delete(&model.UserSignUp{}, "user_id = ? AND activity_id = ?", userSignUp.UserID, userSignUp.ActivityID).Error; err != nil {
+	if err := s.db.Delete(&model.UserSignUp{}, "activity_id = ? AND user_id = ?", activityId, userId).Error; err != nil {
 		return err
 	}
 	// 减少虚拟报名人数
-	if err := s.SubSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
+	if err := s.SubSignUpNumWithGender(activityId, 1, gender); err != nil {
 		return err
 	}
 
