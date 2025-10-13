@@ -77,6 +77,80 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		}).Error
 }
 
+// UpdateUserProfile 更新个人信息
+func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) error {
+	profile, err := s.GetUserProfile(req.UserId)
+	if err != nil {
+		return err
+	}
+	updateProfile := map[string]interface{}{}
+	if req.Nickname != "" {
+		updateProfile["nickname"] = req.Nickname
+	}
+	if req.Gender != 0 {
+		// 更新user表性别
+		if req.Gender != profile.Gender {
+			err = s.db.Model(&model.User{}).Where("id = ?", req.UserId).Updates(
+				map[string]interface{}{
+					"gender": req.Gender,
+				}).Error
+			if err != nil {
+				return err
+			}
+		}
+		updateProfile["gender"] = req.Gender
+	}
+	if req.FindGender != 0 {
+		updateProfile["find_gender"] = req.FindGender
+	}
+	if req.School != "" {
+		updateProfile["school"] = req.School
+	}
+	if req.JobId != 0 {
+		updateProfile["job_id"] = req.JobId
+		job, err := NewJobConfigService(s.ctx, s.db).GetJobConfigById(req.JobId)
+		if err != nil {
+			return err
+		}
+		if job == nil {
+			return errors.New("职业配置不存在")
+		}
+		if job.Name != req.JobName && job.ID != model.JobConfigOtherJobId {
+			return errors.New("职业配置与输入不一致")
+		}
+		updateProfile["job_name"] = req.JobName
+	}
+	if req.EducationLevel != 0 {
+		updateProfile["education_level"] = req.EducationLevel
+	}
+	if req.Birth != 0 {
+		updateProfile["birth"] = req.Birth
+	}
+	if req.IncomeType != 0 {
+		updateProfile["income_type"] = req.IncomeType
+	}
+	if req.Email != "" {
+		updateProfile["email"] = req.Email
+	}
+	if len(req.Images) > 0 {
+		imageStr, err := json.Marshal(req.Images)
+		if err != nil {
+			return err
+		}
+		updateProfile["images"] = string(imageStr)
+	}
+	if req.Remark != "" {
+		updateProfile["remark"] = req.Remark
+	}
+	// 更新profile
+	err = s.db.Model(&model.UserProfile{}).Where("user_id = ?", req.UserId).Updates(updateProfile).Error
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // UpdateProfileTag 更新用户标签
 func (s *UserProfileService) UpdateProfileTag(userId int, tags []string) error {
 	var item model.UserProfile

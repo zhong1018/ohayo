@@ -2,11 +2,13 @@ package user_profile
 
 import (
 	"context"
+	"encoding/json"
 
 	"gorm.io/gorm"
 
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
+	response "ohayo/internal/response/mapp"
 	"ohayo/internal/service"
 )
 
@@ -36,6 +38,13 @@ func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) erro
 	return service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
 }
 
+// UpdateUserProfile
+// @Description: 更新用户个人信息
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) UpdateUserProfile(req *request.UpdateProfileReq) error {
+	return service.NewUserProfileService(l.ctx, l.db).UpdateUserProfile(req)
+}
+
 // UpdateProfileTag
 // @Description: 更新用户标签
 // @since 2024-09-12 18:44:28
@@ -43,6 +52,37 @@ func (l *UserProfileLogic) UpdateProfileTag(userId int, tags []string) error {
 	return service.NewUserProfileService(l.ctx, l.db).UpdateProfileTag(userId, tags)
 }
 
+// GetUserProfile
+// @Description: 获取用户个人信息
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp, error) {
+	profile, err := service.NewUserProfileService(l.ctx, l.db).GetUserProfile(userId)
+	if err != nil {
+		return nil, err
+	}
+	images := []string{}
+	if profile.Images != "" {
+		err = json.Unmarshal([]byte(profile.Images), &images)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return &response.UserProfileResp{
+		Nickname:       profile.Nickname,
+		Gender:         profile.Gender,
+		Height:         profile.Height,
+		FindGender:     profile.FindGender,
+		School:         profile.School,
+		JobId:          profile.JobId,
+		JobName:        profile.JobName,
+		EducationLevel: profile.EducationLevel,
+		Birth:          profile.Birth,
+		IncomeType:     profile.IncomeType,
+		Email:          profile.Email,
+		Images:         images,
+		Remark:         profile.Remark,
+	}, nil
+}
 
 // GetAllJobConfig
 // @Description: 获取所有职业配置

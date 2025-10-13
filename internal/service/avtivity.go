@@ -13,6 +13,7 @@ import (
 	"ohayo/internal/model"
 	request "ohayo/internal/request"
 	requestMapp "ohayo/internal/request/mapp"
+	responseMapp "ohayo/internal/response/mapp"
 
 	"github.com/google/uuid"
 	"github.com/gookit/config/v2"
@@ -388,10 +389,16 @@ func (s *ActivityService) SignUpActivityFake(req requestMapp.SignUpActivityReq) 
 	}
 
 	if userSignUp.User.Gender == model.UserProfileGenderMale {
+		if userSignUp.Activity.ManSignUpCount+userSignUp.Activity.ManSignUpFakeCount+1 > userSignUp.Activity.ManSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
 		if userSignUp.Activity.ManSignUpFakeCount+1 >= userSignUp.Activity.ManSignUpFakeLimit {
 			return errors.New("此性别虚拟报名人数已达上限")
 		}
 	} else {
+		if userSignUp.Activity.WomanSignUpCount+userSignUp.Activity.WomanSignUpFakeCount+1 > userSignUp.Activity.WomanSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
 		if userSignUp.Activity.WomanSignUpFakeCount+1 >= userSignUp.Activity.WomanSignUpFakeLimit {
 			return errors.New("此性别虚拟报名人数已达上限")
 		}
@@ -497,4 +504,15 @@ func (s *ActivityService) SubSignUpNumWithGender(activityId int, num int, gender
 		field = "woman_sign_up_fake_count"
 	}
 	return s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update(field, gorm.Expr(field+" - ?", num)).Error
+}
+
+func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.AvtivitySignUpInfoResp, error) {
+	var resp responseMapp.AvtivitySignUpInfoResp
+	if err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).Select("gender").First(&resp.Gender).Error; err != nil {
+		return nil, err
+	}
+	if err := s.db.Model(&model.Activity{}).Select("id, man_sign_up_limit, man_sign_up_count, woman_sign_up_limit, woman_sign_up_count").Find(&resp.List).Error; err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }

@@ -152,3 +152,23 @@ func SignUpActivityOffline(ctx *gin.Context) {
 		return
 	}
 }
+
+// AvtivitySignUpInfo godoc
+// @Summary 轮循-活动报名信息(报名人数)
+// @Description 活动报名信息接口
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=response.AvtivitySignUpInfoResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/sign_up_info [get]
+// @since 2024-06-20 15:46:55
+func AvtivitySignUpInfo(ctx *gin.Context) {
+	userId := request.GetUserId(ctx)
+	activitySignUpInfo, err := logic.NewActivityLogic(ctx, global.DB).AvtivitySignUpInfo(userId)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, activitySignUpInfo)
+}

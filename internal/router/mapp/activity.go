@@ -16,4 +16,5 @@ func ActivityRouter(group *gin.RouterGroup) {
 	activityGroup.POST(`detail`, mapp.DetailActivity)
 	// activityGroup.POST(`sign_up`, mapp.SignUpActivity)
 	activityGroup.POST(`sign_up_offline`, mapp.SignUpActivityOffline)
+	activityGroup.GET(`sign_up_info`, mapp.AvtivitySignUpInfo)
 }

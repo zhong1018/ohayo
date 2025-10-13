@@ -14,8 +14,8 @@ import (
 )
 
 // SubmitUserProfile godoc
-// @Summary 提交个人信息
-// @Description 提交用户个人信息接口
+// @Summary 提交个人资料信息
+// @Description 提交用户个人资料信息接口
 // @Tags 用户相关接口
 // @Accept json
 // @Produce json
@@ -35,6 +35,62 @@ func SubmitUserProfile(ctx *gin.Context) {
 	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		logic := logic.NewUserProfileLogic(ctx, tx)
 		err := logic.SubmitUserProfile(&req)
+		if err != nil {
+			return err
+		}
+		resp.Ok(ctx)
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+}
+
+// GetUserProfile godoc
+// @Summary 获取用户个人资料信息
+// @Description 获取用户个人资料信息接口
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=mapp.UserProfileResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/get_user_profile [get]
+// @since 2024-06-20 15:46:55
+func GetUserProfile(ctx *gin.Context) {
+	userId := request.GetUserId(ctx)
+	logic := logic.NewUserProfileLogic(ctx, global.DB)
+	profile, err := logic.GetUserProfile(userId)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, profile)
+}
+
+// UpdateUserProfile godoc
+// @Summary 更新用户个人资料信息
+// @Description 更新用户个人资料信息接口
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Param data body mapp.UpdateProfileReq true "更新个人信息请求参数"
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/update_profile [post]
+// @since 2024-06-20 15:46:55
+func UpdateUserProfile(ctx *gin.Context) {
+	var req request.UpdateProfileReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	req.UserId = request.GetUserId(ctx)
+
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := logic.NewUserProfileLogic(ctx, tx)
+		err := logic.UpdateUserProfile(&req)
 		if err != nil {
 			return err
 		}

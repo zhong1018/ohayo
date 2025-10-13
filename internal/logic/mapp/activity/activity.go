@@ -197,3 +197,16 @@ func (l *ActivityLogic) FakerSignUpActivity(req request.FakerSignUpActivityReq) 
 		return
 	}
 }
+
+// AvtivitySignUpInfo
+// @Description: 轮循-活动报名信息(报名人数)
+// @since 2024-09-12 18:44:28
+func (l *ActivityLogic) AvtivitySignUpInfo(userId int) (*response.AvtivitySignUpInfoResp, error) {
+	sr := service.NewActivityService(l.ctx, l.db)
+	resp, err := sr.AvtivitySignUpInfo(userId)
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+	return resp, nil
+}
