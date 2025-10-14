@@ -79,26 +79,13 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 
 // UpdateUserProfile 更新个人信息
 func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) error {
-	profile, err := s.GetUserProfile(req.UserId)
+	_, err := s.GetUserProfile(req.UserId)
 	if err != nil {
 		return err
 	}
 	updateProfile := map[string]interface{}{}
 	if req.Nickname != "" {
 		updateProfile["nickname"] = req.Nickname
-	}
-	if req.Gender != 0 {
-		// 更新user表性别
-		if req.Gender != profile.Gender {
-			err = s.db.Model(&model.User{}).Where("id = ?", req.UserId).Updates(
-				map[string]interface{}{
-					"gender": req.Gender,
-				}).Error
-			if err != nil {
-				return err
-			}
-		}
-		updateProfile["gender"] = req.Gender
 	}
 	if req.FindGender != 0 {
 		updateProfile["find_gender"] = req.FindGender
@@ -122,9 +109,6 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) er
 	}
 	if req.EducationLevel != 0 {
 		updateProfile["education_level"] = req.EducationLevel
-	}
-	if req.Birth != 0 {
-		updateProfile["birth"] = req.Birth
 	}
 	if req.IncomeType != 0 {
 		updateProfile["income_type"] = req.IncomeType

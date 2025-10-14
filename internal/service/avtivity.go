@@ -511,8 +511,18 @@ func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.Avtivity
 	if err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).Select("gender").First(&resp.Gender).Error; err != nil {
 		return nil, err
 	}
-	if err := s.db.Model(&model.Activity{}).Select("id, man_sign_up_limit, man_sign_up_count, woman_sign_up_limit, woman_sign_up_count").Find(&resp.List).Error; err != nil {
+	var activityList []*model.Activity
+	if err := s.db.Model(&model.Activity{}).Select("id, man_sign_up_limit, man_sign_up_count, woman_sign_up_limit, woman_sign_up_count").Find(&activityList).Error; err != nil {
 		return nil, err
+	}
+	for _, activity := range activityList {
+		resp.List = append(resp.List, &responseMapp.AvtivitySignUpInfoItem{
+			ID:               activity.ID,
+			ManSignUpLimit:   activity.ManSignUpLimit,
+			ManSignUpCount:   activity.ManSignUpCount + activity.ManSignUpFakeCount,
+			WomanSignUpLimit: activity.WomanSignUpLimit,
+			WomanSignUpCount: activity.WomanSignUpCount + activity.WomanSignUpFakeCount,
+		})
 	}
 	return &resp, nil
 }
