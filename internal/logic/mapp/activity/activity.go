@@ -67,6 +67,7 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 					Nickname: profile.Nickname,
 					Avatar:   images[0],
 					Gender:   profile.Gender,
+					Age:      profile.GetAge(),
 					Tags:     tags,
 				})
 			}
@@ -132,6 +133,7 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 				Nickname: profile.Nickname,
 				Avatar:   images[0],
 				Gender:   profile.Gender,
+				Age:      profile.GetAge(),
 				Tags:     tags,
 			})
 		}

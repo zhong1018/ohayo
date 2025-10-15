@@ -1,6 +1,10 @@
 package model
 
-import "gorm.io/plugin/soft_delete"
+import (
+	"time"
+
+	"gorm.io/plugin/soft_delete"
+)
 
 const TableNameUserProfile = "user_profile"
 
@@ -32,6 +36,14 @@ type UserProfile struct {
 	UpdateTime      int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"update_time"`      // 更新时间
 	DeleteTime      soft_delete.DeletedAt `gorm:"column:delete_time;type:int;not null;default 0;" json:"-"`                              // 删除时间
 	ProfileTags     []*ProfileTag         `gorm:"many2many:user_profile_tags;joinForeignKey:ProfileID;joinReferences:TagID" json:"tags"`
+}
+
+// GetAge 获取用户年龄
+func (u *UserProfile) GetAge() int {
+	if u.Birth == 0 {
+		return 0
+	}
+	return time.Now().Year() - time.Unix(int64(u.Birth), 0).Year()
 }
 
 // TableName UserLoginWay's table name
