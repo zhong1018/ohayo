@@ -1,7 +1,6 @@
 package mapp
 
 import (
-	"ohayo/pkg/env"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
 
@@ -30,11 +29,6 @@ import (
 // @Router /ctest/login [post]
 // @since 2024-06-20 15:46:55
 func CTestLogin(ctx *gin.Context) {
-	if env.IsTest(global.Env) {
-		resp.FailWithMessage(ctx, "环境错误 此接口为临时接口")
-		return
-	}
-
 	req := request.LoginReq{}
 	if err := requestBase.ShouldBindForm(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
@@ -106,9 +100,9 @@ func CtestSignUpAfterPay(ctx *gin.Context) {
 	// 开启事务
 	err := global.DB.Transaction(func(tx *gorm.DB) error {
 		ctestLogic := ctest.NewCTestLogic(ctx, tx)
-		ctestLogic.SignUpAfterPay(req.ActivityId, req.UserId)
-		if ctestLogic.HasError() {
-			return ctestLogic.Error
+		err := ctestLogic.SignUpAfterPay(req.ActivityId, req.UserId)
+		if err != nil {
+			return err
 		}
 
 		resp.Ok(ctx)
