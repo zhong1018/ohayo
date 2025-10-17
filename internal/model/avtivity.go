@@ -39,3 +39,11 @@ type Activity struct {
 func (a *Activity) TableName() string {
 	return TableNameActivity
 }
+
+func (a *Activity) ManSignTotalUpCount() int {
+	return a.ManSignUpLimit + a.ManSignUpFakeLimit
+}
+
+func (a *Activity) WomanSignTotalUpCount() int {
+	return a.WomanSignUpLimit + a.WomanSignUpFakeLimit
+}

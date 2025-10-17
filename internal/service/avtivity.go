@@ -519,9 +519,9 @@ func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.Avtivity
 		resp.List = append(resp.List, &responseMapp.AvtivitySignUpInfoItem{
 			ID:               activity.ID,
 			ManSignUpLimit:   activity.ManSignUpLimit,
-			ManSignUpCount:   activity.ManSignUpCount + activity.ManSignUpFakeCount,
+			ManSignUpCount:   activity.ManSignTotalUpCount(),
 			WomanSignUpLimit: activity.WomanSignUpLimit,
-			WomanSignUpCount: activity.WomanSignUpCount + activity.WomanSignUpFakeCount,
+			WomanSignUpCount: activity.WomanSignTotalUpCount(),
 		})
 	}
 	return &resp, nil
