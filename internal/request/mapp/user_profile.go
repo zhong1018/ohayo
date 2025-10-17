@@ -37,6 +37,10 @@ type UpdateProfileReq struct {
 // @Description: 提交个人信息（包括邮箱、昵称、个人图片等个人信息）
 // @since 2024-09-12 18:44:28
 type FakeSubmitProfileReq struct {
+	List []FakerUserProfile `json:"list" validate:"required" message:"required:用户列表不能为空"` // 用户信息列表
+}
+
+type FakerUserProfile struct {
 	Nickname       string   `json:"nickname" validate:"required|min_len:2|max_len:15" message:"required:昵称不能为空|min_len:昵称长度不能小于2个字符|max_len:昵称长度不能大于15个字符"`                   // 昵称
 	Gender         int      `json:"gender" validate:"required|in:1,2" message:"required:性别不能为空|in:性别必须为1或2"`                                                                  // 性别 // 1.男 2.女
 	FindGender     int      `json:"find_gender" validate:"required|in:1,2" message:"required:想找对象的性别不能为空|in:想找对象的性别必须为1或2"`                                                   // 想找对象的性别 // 1.男 2.女

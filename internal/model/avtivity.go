@@ -41,9 +41,9 @@ func (a *Activity) TableName() string {
 }
 
 func (a *Activity) ManSignTotalUpCount() int {
-	return a.ManSignUpLimit + a.ManSignUpFakeLimit
+	return a.ManSignUpCount + a.ManSignUpFakeCount
 }
 
 func (a *Activity) WomanSignTotalUpCount() int {
-	return a.WomanSignUpLimit + a.WomanSignUpFakeLimit
+	return a.WomanSignUpCount + a.WomanSignUpFakeCount
 }

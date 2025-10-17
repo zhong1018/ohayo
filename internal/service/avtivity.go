@@ -509,7 +509,9 @@ func (s *ActivityService) SubSignUpNumWithGender(activityId int, num int, gender
 func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.AvtivitySignUpInfoResp, error) {
 	var resp responseMapp.AvtivitySignUpInfoResp
 	if err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).Select("gender").First(&resp.Gender).Error; err != nil {
-		return nil, err
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, err
+		}
 	}
 	var activityList []*model.Activity
 	if err := s.db.Model(&model.Activity{}).Select("id, man_sign_up_limit, man_sign_up_count, woman_sign_up_limit, woman_sign_up_count").Find(&activityList).Error; err != nil {

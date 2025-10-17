@@ -35,31 +35,33 @@ func InitFakeUser(ctx *gin.Context) {
 	}
 	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		logic := logic.NewUserProfileLogic(ctx, tx)
-		userId, err := logic.NewFakeUser()
-		if err != nil {
-			return err
-		}
-		err = logic.SubmitUserProfile(&request.SubmitProfileReq{
-			Nickname:       req.Nickname,
-			Gender:         req.Gender,
-			FindGender:     req.FindGender,
-			School:         req.School,
-			JobId:          req.JobId,
-			JobName:        req.JobName,
-			EducationLevel: req.EducationLevel,
-			Birth:          req.Birth,
-			IncomeType:     req.IncomeType,
-			Email:          req.Email,
-			Images:         req.Images,
-			Remark:         req.Remark,
-			UserId:         userId,
-		})
-		if err != nil {
-			return err
-		}
-		err = logic.UpdateProfileTag(userId, req.Tags)
-		if err != nil {
-			return err
+		for _, item := range req.List {
+			userId, err := logic.NewFakeUser()
+			if err != nil {
+				return err
+			}
+			err = logic.SubmitUserProfile(&request.SubmitProfileReq{
+				Nickname:       item.Nickname,
+				Gender:         item.Gender,
+				FindGender:     item.FindGender,
+				School:         item.School,
+				JobId:          item.JobId,
+				JobName:        item.JobName,
+				EducationLevel: item.EducationLevel,
+				Birth:          item.Birth,
+				IncomeType:     item.IncomeType,
+				Email:          item.Email,
+				Images:         item.Images,
+				Remark:         item.Remark,
+				UserId:         userId,
+			})
+			if err != nil {
+				return err
+			}
+			err = logic.UpdateProfileTag(userId, item.Tags)
+			if err != nil {
+				return err
+			}
 		}
 
 		resp.Ok(ctx)
@@ -89,8 +91,7 @@ func FakerSignUpActivity(ctx *gin.Context) {
 		return
 	}
 
-	var err error
-	err = global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		logic := acLogic.NewActivityLogic(ctx, tx)
 		logic.FakerSignUpActivity(req)
 		if logic.HasError() {
