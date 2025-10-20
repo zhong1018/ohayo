@@ -78,7 +78,7 @@ func (s *ProfileTagService) TagByTitle(tagStr string) (*model.ProfileTag, error)
 
 // DeleteTagsByProfileId 删除用户配置文件关联的标签
 func (s *ProfileTagService) DeleteTagsByProfileId(profileId int) error {
-	err := s.db.Where("profile_id = ?", profileId).Delete(&model.UserProfileTags{}).Error
+	err := s.db.Unscoped().Where("profile_id = ?", profileId).Delete(&model.UserProfileTags{}).Error
 	if err != nil {
 		return err
 	}
