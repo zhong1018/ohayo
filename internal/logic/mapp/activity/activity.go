@@ -51,6 +51,9 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		var profileItems []*response.UserProfileItem
 		if _, ok := signUpUserProfileMap[item.ID]; ok {
 			for _, profile := range signUpUserProfileMap[item.ID] {
+				if profile == nil {
+					continue
+				}
 				var images []string
 				err = json.Unmarshal([]byte(profile.Images), &images)
 				if err != nil {
@@ -117,6 +120,9 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 	var profileItems []*response.UserProfileItem
 	if _, ok := signUpUserProfileMap[item.ID]; ok {
 		for _, profile := range signUpUserProfileMap[item.ID] {
+			if profile == nil {
+				continue
+			}
 			var images []string
 			err = json.Unmarshal([]byte(profile.Images), &images)
 			if err != nil {

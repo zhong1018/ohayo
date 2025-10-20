@@ -514,7 +514,7 @@ func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.Avtivity
 		}
 	}
 	var activityList []*model.Activity
-	if err := s.db.Model(&model.Activity{}).Select("id, man_sign_up_limit, man_sign_up_count, woman_sign_up_limit, woman_sign_up_count").Find(&activityList).Error; err != nil {
+	if err := s.db.Model(&model.Activity{}).Find(&activityList).Error; err != nil {
 		return nil, err
 	}
 	for _, activity := range activityList {
