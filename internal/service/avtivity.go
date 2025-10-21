@@ -154,7 +154,7 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	}
 
 	if userSignUp.Activity == nil {
-		return errors.New("活动不存在")
+		return errors.New("该活动已无法报名，去看看其他活动吧")
 	}
 
 	switch userSignUp.User.Gender {
