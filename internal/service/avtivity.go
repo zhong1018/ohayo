@@ -157,6 +157,19 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 		return errors.New("活动不存在")
 	}
 
+	switch userSignUp.User.Gender {
+	case model.UserProfileGenderMale:
+		if userSignUp.Activity.ManSignUpCount >= userSignUp.Activity.ManSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
+	case model.UserProfileGenderFemale:
+		if userSignUp.Activity.WomanSignUpCount >= userSignUp.Activity.WomanSignUpLimit {
+			return errors.New("此性别报名人数已达上限")
+		}
+	default:
+		return errors.New("性别错误")
+	}
+
 	if userSignUp.Activity.Status != model.ActivityStatusOpen {
 		return errors.New("活动截止报名或已结束 无法报名")
 	}
