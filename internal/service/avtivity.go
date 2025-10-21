@@ -162,7 +162,16 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	}
 
 	if !isNew {
-		return errors.New("活动已预报名")
+		if userSignUp.Status == model.UserSignUpStatusUncompleted {
+			return errors.New("活动已预报名")
+		}
+		if userSignUp.Status == model.UserSignUpStatusCompleted {
+			return errors.New("活动已报名")
+		}
+		userSignUp.Status = model.UserSignUpStatusUncompleted
+		if err := s.db.Save(userSignUp).Error; err != nil {
+			return err
+		}
 	}
 
 	if userSignUp.User.IsFake == _const.Yes {
