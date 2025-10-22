@@ -155,6 +155,9 @@ func (s *UserProfileService) GetUserProfile(userId int) (*model.UserProfile, err
 	var userProfile model.UserProfile
 	err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).First(&userProfile).Error
 	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &userProfile, err
+		}
 		return nil, err
 	}
 	return &userProfile, nil

@@ -44,7 +44,7 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 		return map[int][]*model.UserProfile{}
 	}
 	userProfile, err := NewUserProfileService(s.ctx, s.db).GetUserProfile(userId)
-	if err != nil {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)
 		return map[int][]*model.UserProfile{}
 	}
@@ -57,7 +57,7 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 	// 要根据user_profile的FindGender喜好进行排序 然后再按照is_fake 进行排序 最后按照报名时间进行排序
 	if userProfile.FindGender == model.UserProfileGenderMale {
 		findOrder = "user_profile.gender asc, "
-	} else {
+	} else if userProfile.FindGender == model.UserProfileGenderFemale {
 		findOrder = "user_profile.gender desc, "
 	}
 	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
@@ -66,7 +66,8 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 		Order(
 			findOrder +
 				"user_profile.is_fake desc, " +
-				"user_sign_up.completed_time desc").
+				"user_sign_up.completed_time desc, " +
+				"user_sign_up.id desc").
 		Find(&userSignUps).Error
 	if err != nil {
 		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)
