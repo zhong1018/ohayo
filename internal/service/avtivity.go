@@ -160,11 +160,11 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 	switch userSignUp.User.Gender {
 	case model.UserProfileGenderMale:
 		if userSignUp.Activity.ManSignUpCount >= userSignUp.Activity.ManSignUpLimit {
-			return errors.New("此性别报名人数已达上限")
+			return errors.New("报名已结束期待下次参与")
 		}
 	case model.UserProfileGenderFemale:
 		if userSignUp.Activity.WomanSignUpCount >= userSignUp.Activity.WomanSignUpLimit {
-			return errors.New("此性别报名人数已达上限")
+			return errors.New("报名已结束期待下次参与")
 		}
 	default:
 		return errors.New("性别错误")

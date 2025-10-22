@@ -55,9 +55,10 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 	var userSignUps []model.UserSignUp
 	var findOrder string
 	// 要根据user_profile的FindGender喜好进行排序 然后再按照is_fake 进行排序 最后按照报名时间进行排序
-	if userProfile.FindGender == model.UserProfileGenderMale {
+	switch userProfile.FindGender {
+	case model.UserProfileGenderMale:
 		findOrder = "user_profile.gender asc, "
-	} else if userProfile.FindGender == model.UserProfileGenderFemale {
+	case model.UserProfileGenderFemale:
 		findOrder = "user_profile.gender desc, "
 	}
 	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
