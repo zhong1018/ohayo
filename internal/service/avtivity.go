@@ -83,6 +83,9 @@ func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, e
 func (s *ActivityService) Detail(activityId int) (*model.Activity, error) {
 	var activity model.Activity
 	if err := s.db.Where("id = ?", activityId).First(&activity).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errors.New("该活动已无法报名，去看看其他活动吧")
+		}
 		return nil, err
 	}
 	return &activity, nil
