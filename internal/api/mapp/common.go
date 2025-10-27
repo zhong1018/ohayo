@@ -63,3 +63,32 @@ func GetJSSdkTicket(ctx *gin.Context) {
 
 	resp.OkWithData(ctx, ticket)
 }
+
+// GetLocationInfo
+// @Summary 获取位置信息
+// @Description 获取位置信息
+// @Tags 配置-无需鉴权
+// @Accept json
+// @Produce json
+// @Param request body request.LocationInfoReq true "位置信息请求参数"
+// @Success 200 {object} resp.Response{data=response.LocationInfoResp} "成功"
+// @Failure 400 {object} resp.Response "失败"
+// @Router /config/location_info [post]
+// @since 2025-06-03 11:03:34
+func GetLocationInfo(ctx *gin.Context) {
+	req := request.LocationInfoReq{}
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	var res *response.LocationInfoResp
+
+	logic := logic.NewCommonLogic(ctx, global.DB)
+	res = logic.GetLocationInfo(req.ParentID)
+	if logic.HasError() {
+		resp.FailWithMessage(ctx, logic.Error.Error())
+		return
+	}
+
+	resp.OkWithData(ctx, res)
+}

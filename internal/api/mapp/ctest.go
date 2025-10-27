@@ -13,6 +13,7 @@ import (
 	"ohayo/internal/logic/mapp/user"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
+	"ohayo/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -113,4 +114,24 @@ func CtestSignUpAfterPay(ctx *gin.Context) {
 	if err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 	}
+}
+
+// InitFromXML godoc
+// @Summary 初始化位置信息
+// @Description 从XML文件初始化位置信息
+// @Tags Ctest
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /ctest/init_location [get]
+func InitFromXML(ctx *gin.Context) {
+	locationInitService := service.NewLocationInitService(global.DB)
+	err := locationInitService.InitFromXML(ctx, "cn_loclist.xml")
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	resp.Ok(ctx)
 }

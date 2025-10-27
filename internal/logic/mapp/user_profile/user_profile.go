@@ -67,20 +67,100 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 			return nil, err
 		}
 	}
+	var locationIds []int
+	if profile.LocationCityId != 0 {
+		locationIds = append(locationIds, profile.LocationCityId)
+	}
+	if profile.HomeLocationCountryId != 0 {
+		locationIds = append(locationIds, profile.HomeLocationCountryId)
+	}
+	if profile.HomeLocationStateId != 0 {
+		locationIds = append(locationIds, profile.HomeLocationStateId)
+	}
+	if profile.HomeLocationCityId != 0 {
+		locationIds = append(locationIds, profile.HomeLocationCityId)
+	}
+	if len(profile.FindLocationCityIds) != 0 {
+		locationIds = append(locationIds, profile.FindLocationCityIds...)
+	}
+	locationMap, err := service.NewLocationService(l.ctx, l.db).GetMapByIds(locationIds)
+	if err != nil {
+		return nil, err
+	}
+	var locationCityInfo *response.LocationInfoItem
+	if profile.LocationCityId != 0 {
+		locationCityInfo = &response.LocationInfoItem{
+			ID:   profile.LocationCityId,
+			Name: locationMap[profile.LocationCityId].Name,
+			Type: locationMap[profile.LocationCityId].Type,
+		}
+	}
+	var homeLocationCountryInfo *response.LocationInfoItem
+	if profile.HomeLocationCountryId != 0 {
+		homeLocationCountryInfo = &response.LocationInfoItem{
+			ID:   profile.HomeLocationCountryId,
+			Name: locationMap[profile.HomeLocationCountryId].Name,
+			Type: locationMap[profile.HomeLocationCountryId].Type,
+		}
+	}
+	var homeLocationStateInfo *response.LocationInfoItem
+	if profile.HomeLocationStateId != 0 {
+		homeLocationStateInfo = &response.LocationInfoItem{
+			ID:   profile.HomeLocationStateId,
+			Name: locationMap[profile.HomeLocationStateId].Name,
+			Type: locationMap[profile.HomeLocationStateId].Type,
+		}
+	}
+	var homeLocationCityInfo *response.LocationInfoItem
+	if profile.HomeLocationCityId != 0 {
+		homeLocationCityInfo = &response.LocationInfoItem{
+			ID:   profile.HomeLocationCityId,
+			Name: locationMap[profile.HomeLocationCityId].Name,
+			Type: locationMap[profile.HomeLocationCityId].Type,
+		}
+	}
+	var findLocationCityInfo []*response.LocationInfoItem
+	if len(profile.FindLocationCityIds) != 0 {
+		for _, cityId := range profile.FindLocationCityIds {
+			findLocationCityInfo = append(findLocationCityInfo, &response.LocationInfoItem{
+				ID:   cityId,
+				Name: locationMap[cityId].Name,
+				Type: locationMap[cityId].Type,
+			})
+		}
+	}
 	return &response.UserProfileResp{
-		Nickname:       profile.Nickname,
-		Gender:         profile.Gender,
-		Height:         profile.Height,
-		FindGender:     profile.FindGender,
-		School:         profile.School,
-		JobId:          profile.JobId,
-		JobName:        profile.JobName,
-		EducationLevel: profile.EducationLevel,
-		Birth:          profile.Birth,
-		IncomeType:     profile.IncomeType,
-		Email:          profile.Email,
-		Images:         images,
-		Intro:          profile.Intro,
+		Nickname:                profile.Nickname,
+		Gender:                  profile.Gender,
+		Height:                  profile.Height,
+		PersonalityType:         profile.PersonalityType,
+		LocationCityInfo:        locationCityInfo,
+		HomeLocationCountryInfo: homeLocationCountryInfo,
+		HomeLocationStateInfo:   homeLocationStateInfo,
+		HomeLocationCityInfo:    homeLocationCityInfo,
+		FindLocationCityInfos:   findLocationCityInfo,
+		BodyType:                profile.BodyType,
+		FindGender:              profile.FindGender,
+		School:                  profile.School,
+		JobId:                   profile.JobId,
+		JobName:                 profile.JobName,
+		EducationLevel:          profile.EducationLevel,
+		Birth:                   profile.Birth,
+		IncomeType:              profile.IncomeType,
+		IncomeDisplay:           profile.IncomeDisplay,
+		Email:                   profile.Email,
+		Images:                  images,
+		Intro:                   profile.Intro,
+		LifeIntro:               profile.LifeIntro,           // 生活近况与家庭背景
+		HobbyIntro:              profile.HobbyIntro,          // 性格与兴趣爱好
+		LifeStyleIntro:          profile.LifeStyleIntro,      // 生活方式与习惯
+		FindAgeMin:              profile.FindAgeMin,          // 寻找的年龄下限
+		FindAgeMax:              profile.FindAgeMax,          // 寻找的年龄上限
+		FindHeightMin:           profile.FindHeightMin,       // 寻找的身高下限
+		FindHeightMax:           profile.FindHeightMax,       // 寻找的身高上限
+		FindBodyTypes:           profile.FindBodyTypes,       // 寻找的体型列表
+		FindEducationLevels:     profile.FindEducationLevels, // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
+		FindOtherIntro:          profile.FindOtherIntro,      // 寻找的其他介绍
 	}, nil
 }
 

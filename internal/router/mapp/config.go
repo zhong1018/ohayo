@@ -12,5 +12,6 @@ import (
 func ConfigRouter(group *gin.RouterGroup) {
 	configGroup := group.Group(`config`)
 	configGroup.GET(`js_sdk_ticket`, mapp.GetJSSdkTicket)
+	configGroup.POST(`location_info`, mapp.GetLocationInfo)
 }
 

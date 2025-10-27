@@ -17,4 +17,5 @@ func CTestRouter(group *gin.RouterGroup) {
 	// 授权相关 后面加
 	ctestGroup.GET(`get_oauth_url`, mapp.GetOAuthUrl)
 	ctestGroup.POST(`sign_up_after_pay`, mapp.CtestSignUpAfterPay)
+	ctestGroup.GET(`init_location`, mapp.InitFromXML)
 }

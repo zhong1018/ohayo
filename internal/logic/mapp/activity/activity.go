@@ -62,6 +62,9 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 				}
 				tags := make([]string, 0)
 				for _, tag := range profile.ProfileTags {
+					if tag.Type != model.ProfileTagTypeGuestShow {
+						continue
+					}
 					tags = append(tags, tag.Title)
 				}
 				profileItems = append(profileItems, &response.UserProfileItem{
@@ -131,6 +134,9 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 			}
 			tags := make([]string, 0)
 			for _, tag := range profile.ProfileTags {
+				if tag.Type != model.ProfileTagTypeGuestShow {
+					continue
+				}
 				tags = append(tags, tag.Title)
 			}
 			profileItems = append(profileItems, &response.UserProfileItem{
