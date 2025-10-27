@@ -53,7 +53,8 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		Birth:          req.Birth,
 		Nickname:       req.Nickname,
 		Images:         string(imageStr),
-		Remark:         req.Remark,
+		Intro:          req.Intro,
+		Height:         req.Height,
 		EducationLevel: req.EducationLevel,
 		Gender:         req.Gender,
 		FindGender:     req.FindGender,
@@ -123,8 +124,8 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) er
 		}
 		updateProfile["images"] = string(imageStr)
 	}
-	if req.Remark != "" {
-		updateProfile["remark"] = req.Remark
+	if req.Intro != "" {
+		updateProfile["intro"] = req.Intro
 	}
 	// 更新profile
 	err = s.db.Model(&model.UserProfile{}).Where("user_id = ?", req.UserId).Updates(updateProfile).Error
@@ -136,13 +137,13 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) er
 }
 
 // UpdateProfileTag 更新用户标签
-func (s *UserProfileService) UpdateProfileTag(userId int, tags []string) error {
+func (s *UserProfileService) UpdateProfileTag(userId int, tags []string, tagType int) error {
 	var item model.UserProfile
 	err := s.db.Model(&model.UserProfile{}).Where("user_id = ?", userId).First(&item).Error
 	if err != nil {
 		return err
 	}
-	err = NewProfileTagService(s.ctx, s.db).CreateUserProfileTags(item.ID, tags)
+	err = NewProfileTagService(s.ctx, s.db).CreateUserProfileTags(item.ID, tags, tagType)
 	if err != nil {
 		return err
 	}

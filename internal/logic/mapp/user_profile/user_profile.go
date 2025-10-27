@@ -48,8 +48,8 @@ func (l *UserProfileLogic) UpdateUserProfile(req *request.UpdateProfileReq) erro
 // UpdateProfileTag
 // @Description: 更新用户标签
 // @since 2024-09-12 18:44:28
-func (l *UserProfileLogic) UpdateProfileTag(userId int, tags []string) error {
-	return service.NewUserProfileService(l.ctx, l.db).UpdateProfileTag(userId, tags)
+func (l *UserProfileLogic) UpdateProfileTag(userId int, tags []string, tagType int) error {
+	return service.NewUserProfileService(l.ctx, l.db).UpdateProfileTag(userId, tags, tagType)
 }
 
 // GetUserProfile
@@ -80,7 +80,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		IncomeType:     profile.IncomeType,
 		Email:          profile.Email,
 		Images:         images,
-		Remark:         profile.Remark,
+		Intro:          profile.Intro,
 	}, nil
 }
 

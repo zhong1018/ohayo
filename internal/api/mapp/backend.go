@@ -11,6 +11,7 @@ import (
 
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
+	"ohayo/internal/model"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
 
@@ -52,13 +53,13 @@ func InitFakeUser(ctx *gin.Context) {
 				IncomeType:     item.IncomeType,
 				Email:          item.Email,
 				Images:         item.Images,
-				Remark:         item.Remark,
+				Intro:          item.Intro,
 				UserId:         userId,
 			})
 			if err != nil {
 				return err
 			}
-			err = logic.UpdateProfileTag(userId, item.Tags)
+			err = logic.UpdateProfileTag(userId, item.Tags, model.ProfileTagTypeGuestShow)
 			if err != nil {
 				return err
 			}

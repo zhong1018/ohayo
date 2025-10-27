@@ -13,5 +13,5 @@ type UserProfileResp struct {
 	IncomeType     int      `json:"income_type"`
 	Email          string   `json:"email"`
 	Images         []string   `json:"images"`
-	Remark         string   `json:"remark"`
+	Intro          string   `json:"intro"`
 }
