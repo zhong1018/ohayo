@@ -11,10 +11,11 @@ type SubmitProfileReq struct {
 	PersonalityType       int          `json:"personality_type" validate:"omitempty|in:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" message:"omitempty:人格类型可选|in:人格类型必须为1至16"`                // 人格类型 1.INTJ 2.INTP 3.ENTJ 4.ENTP 5.INFJ 6.INFP 7.ENFJ 8.ENFP 9.ISTJ 10.ISFJ 11.ESTJ 12.ESFJ 13.ISTP 14.ISFP 15.ESTP 16.ESFP
 	LocationCityId        int          `json:"location_city_id" validate:"required" message:"required:当前居住日本城市id不能为空"`                                                                   // 当前居住日本城市id
 	HomeLocationCountryId int          `json:"home_location_country_id" validate:"required" message:"required:家乡国家id不能为空"`                                                               // 家乡国家id
-	HomeLocationStateId   int          `json:"home_location_state_id" validate:"required_if:HomeLocationCountryId:1,757,1517,2197,2356,4031" message:"required:家乡省份id不能为空"`                                                                 // 家乡省份id
+	HomeLocationStateId   int          `json:"home_location_state_id" validate:"required_if:HomeLocationCountryId:1,757,1517,2197,2356,4031" message:"required:家乡省份id不能为空"`              // 家乡省份id
 	HomeLocationCityId    int          `json:"home_location_city_id" validate:"required" message:"required:家乡城市id不能为空"`                                                                  // 家乡城市id
 	FindLocationCityIds   model.Itemds `json:"find_location_city_ids"`                                                                                                                   // 想找对象的日本城市id
 	FindEducationLevels   model.Itemds `json:"find_education_levels"`                                                                                                                    // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
+	FindBodyTypes         model.Itemds `json:"find_body_types"`                                                                                                                          // 寻找的体型列表
 	FindOtherIntro        string       `json:"find_other_intro"`                                                                                                                         // 寻找的其他介绍
 	Gender                int          `json:"gender" validate:"required|in:1,2" message:"required:性别不能为空|in:性别必须为1或2"`                                                                  // 性别 // 1.男 2.女
 	FindGender            int          `json:"find_gender" validate:"required|in:1,2" message:"required:想找对象的性别不能为空|in:想找对象的性别必须为1或2"`                                                   // 想找对象的性别 // 1.男 2.女
@@ -45,10 +46,11 @@ type UpdateProfileReq struct {
 	PersonalityType       int          `json:"personality_type" validate:"omitempty|in:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" message:"omitempty:人格类型可选|in:人格类型必须为1至16"`                // 人格类型 1.INTJ 2.INTP 3.ENTJ 4.ENTP 5.INFJ 6.INFP 7.ENFJ 8.ENFP 9.ISTJ 10.ISFJ 11.ESTJ 12.ESFJ 13.ISTP 14.ISFP 15.ESTP 16.ESFP
 	LocationCityId        int          `json:"location_city_id" validate:"required" message:"required:当前居住日本城市id不能为空"`                                                                   // 当前居住日本城市id
 	HomeLocationCountryId int          `json:"home_location_country_id" validate:"required" message:"required:家乡国家id不能为空"`                                                               // 家乡国家id
-	HomeLocationStateId   int          `json:"home_location_state_id" validate:"required_if:HomeLocationCountryId:1,757,1517,2197,2356,4031" message:"required:家乡省份id不能为空"`                                                                 // 家乡省份id
+	HomeLocationStateId   int          `json:"home_location_state_id" validate:"required_if:HomeLocationCountryId:1,757,1517,2197,2356,4031" message:"required:家乡省份id不能为空"`              // 家乡省份id
 	HomeLocationCityId    int          `json:"home_location_city_id" validate:"required" message:"required:家乡城市id不能为空"`                                                                  // 家乡城市id
 	FindLocationCityIds   model.Itemds `json:"find_location_city_ids"`                                                                                                                   // 想找对象的日本城市id
 	FindEducationLevels   model.Itemds `json:"find_education_levels"`                                                                                                                    // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
+	FindBodyTypes         model.Itemds `json:"find_body_types"`                                                                                                                          // 寻找的体型列表
 	FindOtherIntro        string       `json:"find_other_intro"`                                                                                                                         // 寻找的其他介绍
 	FindGender            int          `json:"find_gender" validate:"required|in:1,2" message:"required:想找对象的性别不能为空|in:想找对象的性别必须为1或2"`                                                   // 想找对象的性别 // 1.男 2.女
 	School                string       `json:"school" validate:"required|min_len:4|max_len:100" message:"required:毕业学校不能为空|min_len:毕业学校长度不能小于4个字符|max_len:毕业学校长度不能大于100个字符"`             // 毕业学校
@@ -68,7 +70,7 @@ type UpdateProfileReq struct {
 	FindAgeMax            int          `json:"find_age_max" validate:"omitempty|min:18|max:60" message:"omitempty:寻找的年龄上限不能为空|min:寻找的年龄上限不能小于18岁|max:寻找的年龄上限不能大于60岁"`                    // 寻找的年龄上限
 	FindHeightMin         int          `json:"find_height_min" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高下限不能为空|min:寻找的身高下限不能小于100cm|max:寻找的身高下限不能大于250cm"`           // 寻找的身高下限
 	FindHeightMax         int          `json:"find_height_max" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高上限不能为空|min:寻找的身高上限不能小于100cm|max:寻找的身高上限不能大于250cm"`           // 寻找的身高上限
-	UserId                int          `json:"-"`                                                                                                                                                 // 用户ID
+	UserId                int          `json:"-"`                                                                                                                                        // 用户ID
 }
 
 // FakeSubmitProfileReq
