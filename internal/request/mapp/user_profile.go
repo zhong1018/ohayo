@@ -3,7 +3,7 @@ package mapp
 import "ohayo/internal/model"
 
 // SubmitProfileReq
-// @Description: 提交个人信息（包括邮箱、昵称、个人图片等个人信息）
+// @Description: 提交个人信息（包括邮箱、昵称、个人图片等个人信息1）
 // @since 2024-09-12 18:44:28
 type SubmitProfileReq struct {
 	Nickname              string       `json:"nickname" validate:"required|min_len:2|max_len:15" message:"required:昵称不能为空|min_len:昵称长度不能小于2个字符|max_len:昵称长度不能大于15个字符"`                   // 昵称
