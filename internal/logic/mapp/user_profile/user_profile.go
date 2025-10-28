@@ -227,7 +227,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		FindHeightMin:           profile.FindHeightMin,       // 寻找的身高下限
 		FindHeightMax:           profile.FindHeightMax,       // 寻找的身高上限
 		FindBodyTypes:           profile.FindBodyTypes,       // 寻找的体型列表
-		FindEducationLevels:     profile.FindEducationLevels, // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
+		FindEducationLevels:     profile.FindEducationLevels, // 寻找的学历列表 1.大学本科 2.硕士 3.博士 5.专科
 		FindOtherIntro:          profile.FindOtherIntro,      // 寻找的其他介绍
 		ExperienceTags:          experienceTags,              // 经历标签
 		InterestTags:            interestTags,                // 兴趣标签
