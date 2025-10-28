@@ -37,6 +37,10 @@ type SubmitProfileReq struct {
 	FindAgeMax            int          `json:"find_age_max" validate:"omitempty|min:18|max:60" message:"omitempty:寻找的年龄上限不能为空|min:寻找的年龄上限不能小于18岁|max:寻找的年龄上限不能大于60岁"`                    // 寻找的年龄上限
 	FindHeightMin         int          `json:"find_height_min" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高下限不能为空|min:寻找的身高下限不能小于100cm|max:寻找的身高下限不能大于250cm"`           // 寻找的身高下限
 	FindHeightMax         int          `json:"find_height_max" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高上限不能为空|min:寻找的身高上限不能小于100cm|max:寻找的身高上限不能大于250cm"`           // 寻找的身高上限
+	ExperienceTags        []int        `json:"experience_tags" validate:"omitempty|max_len:5" message:"omitempty:经历标签数量不能大于5个|max:经历标签数量不能大于5个"` // 经历标签id
+	InterestTags          []int        `json:"interest_tags" validate:"omitempty|max_len:5" message:"omitempty:兴趣标签数量不能大于5个|max:兴趣标签数量不能大于5个"` // 兴趣标签id
+	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"omitempty|max_len:5" message:"omitempty:恋爱期待标签数量不能大于5个|max:恋爱期待标签数量不能大于5个"` // 恋爱期待标签id
+	LifeStyleTags         []int        `json:"life_style_tags" validate:"omitempty|max_len:5" message:"omitempty:生活方式标签数量不能大于5个|max:生活方式标签数量不能大于5个"` // 生活方式标签id
 	UserId                int          `json:"-"`                                                                                                                                        // 用户ID
 }
 
@@ -70,6 +74,10 @@ type UpdateProfileReq struct {
 	FindAgeMax            int          `json:"find_age_max" validate:"omitempty|min:18|max:60" message:"omitempty:寻找的年龄上限不能为空|min:寻找的年龄上限不能小于18岁|max:寻找的年龄上限不能大于60岁"`                    // 寻找的年龄上限
 	FindHeightMin         int          `json:"find_height_min" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高下限不能为空|min:寻找的身高下限不能小于100cm|max:寻找的身高下限不能大于250cm"`           // 寻找的身高下限
 	FindHeightMax         int          `json:"find_height_max" validate:"omitempty|min:100|max:250" message:"omitempty:寻找的身高上限不能为空|min:寻找的身高上限不能小于100cm|max:寻找的身高上限不能大于250cm"`           // 寻找的身高上限
+	ExperienceTags        []int        `json:"experience_tags" validate:"omitempty|max_len:5" message:"omitempty:经历标签数量不能大于5个|max:经历标签数量不能大于5个"` // 经历标签id
+	InterestTags          []int        `json:"interest_tags" validate:"omitempty|max_len:5" message:"omitempty:兴趣标签数量不能大于5个|max:兴趣标签数量不能大于5个"` // 兴趣标签id
+	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"omitempty|max_len:5" message:"omitempty:恋爱期待标签数量不能大于5个|max:恋爱期待标签数量不能大于5个"` // 恋爱期待标签id
+	LifeStyleTags         []int        `json:"life_style_tags" validate:"omitempty|max_len:5" message:"omitempty:生活方式标签数量不能大于5个|max:生活方式标签数量不能大于5个"` // 生活方式标签id
 	UserId                int          `json:"-"`                                                                                                                                        // 用户ID
 }
 

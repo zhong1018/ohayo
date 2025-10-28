@@ -26,8 +26,8 @@ func NewProfileTagService(ctx context.Context, db *gorm.DB) *ProfileTagService {
 // @return []*db_bean.Tag
 // @return error
 // @since 2025-04-22 13:45:16
-func (s *ProfileTagService) FindOrCreateTag(tags []string, tagType int) ([]*model.ProfileTag, error) {
-	var tagList []*model.ProfileTag
+func (s *ProfileTagService) FindOrCreateTag(tags []string, tagType int) ([]int, error) {
+	var tagIds []int
 
 	for _, tagStr := range tags {
 		tagStr = strings.TrimSpace(tagStr)
@@ -45,10 +45,10 @@ func (s *ProfileTagService) FindOrCreateTag(tags []string, tagType int) ([]*mode
 			}
 		}
 
-		tagList = append(tagList, tagInfo)
+		tagIds = append(tagIds, tagInfo.ID)
 	}
 
-	return tagList, nil
+	return tagIds, nil
 }
 
 // CreateTag 创建标签
@@ -87,24 +87,19 @@ func (s *ProfileTagService) DeleteTagsByProfileId(profileId int, tagIds []int) e
 }
 
 // CreateUserProfileTags 创建用户配置文件标签关联
-func (s *ProfileTagService) CreateUserProfileTags(profileId int, tags []string, tagType int) error {
-	tagItems, err := s.FindOrCreateTag(tags, tagType)
-	if err != nil {
-		return err
+func (s *ProfileTagService) CreateUserProfileTags(profileId int, tagIds []int, tagType int) error {
+	if len(tagIds) == 0 {
+		return nil
 	}
-	var tagIds []int
-	for _, tagItem := range tagItems {
-		tagIds = append(tagIds, tagItem.ID)
-	}
-	err = s.DeleteTagsByProfileId(profileId, tagIds)
+	err := s.DeleteTagsByProfileId(profileId, tagIds)
 	if err != nil {
 		return err
 	}
 	var userProfileTags []*model.UserProfileTags
-	for _, tagItem := range tagItems {
+	for _, tagId := range tagIds {
 		userProfileTags = append(userProfileTags, &model.UserProfileTags{
 			ProfileID: profileId,
-			TagID:     tagItem.ID,
+			TagID:     tagId,
 		})
 	}
 	err = s.db.Create(userProfileTags).Error

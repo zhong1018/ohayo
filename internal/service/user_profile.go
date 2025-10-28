@@ -24,31 +24,31 @@ func NewUserProfileService(ctx context.Context, db *gorm.DB) *UserProfileService
 }
 
 // SubmitUserProfile 提交个人信息
-func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) error {
+func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) (int, error) {
 	user, err := NewUserService(s.ctx, s.db).GetUserById(req.UserId)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if user.IsSubmitProfile == _const.Yes {
-		return errors.New("请勿重复提交个人信息")
+		return 0, errors.New("请勿重复提交个人信息")
 	}
 	job, err := NewJobConfigService(s.ctx, s.db).GetJobConfigById(req.JobId)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if job == nil {
-		return errors.New("职业配置不存在")
+		return 0, errors.New("职业配置不存在")
 	}
 	if job.Name != req.JobName && job.ID != model.JobConfigOtherJobId {
-		return errors.New("职业配置与输入不一致")
+		return 0, errors.New("职业配置与输入不一致")
 	}
 
 	imageStr, err := json.Marshal(req.Images)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	timeNow := int(time.Now().Unix())
-	err = s.db.Model(&model.UserProfile{}).Create(&model.UserProfile{
+	item := &model.UserProfile{
 		UserID:         req.UserId,
 		Birth:          req.Birth,
 		Nickname:       req.Nickname,
@@ -82,12 +82,13 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) er
 		IsFake:         user.IsFake,
 		CreateTime:     timeNow,
 		UpdateTime:     timeNow,
-	}).Error
+	}
+	err = s.db.Model(&model.UserProfile{}).Create(item).Error
 	if err != nil {
-		return err
+		return 0, err
 	}
 
-	return s.db.Model(&model.User{}).Where("id = ?", req.UserId).Updates(
+	return item.ID, s.db.Model(&model.User{}).Where("id = ?", req.UserId).Updates(
 		map[string]interface{}{
 			"is_submit_profile": _const.Yes,
 			"gender":            req.Gender,
@@ -159,7 +160,13 @@ func (s *UserProfileService) UpdateProfileTag(userId int, tags []string, tagType
 	if err != nil {
 		return err
 	}
-	err = NewProfileTagService(s.ctx, s.db).CreateUserProfileTags(item.ID, tags, tagType)
+
+	tagIds, err := NewProfileTagService(s.ctx, s.db).FindOrCreateTag(tags, tagType)
+	if err != nil {
+		return err
+	}
+
+	err = NewProfileTagService(s.ctx, s.db).CreateUserProfileTags(item.ID, tagIds, tagType)
 	if err != nil {
 		return err
 	}

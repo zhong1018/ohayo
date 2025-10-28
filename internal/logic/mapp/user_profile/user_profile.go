@@ -3,6 +3,7 @@ package user_profile
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"gorm.io/gorm"
 
@@ -35,7 +36,27 @@ func NewUserProfileLogic(ctx context.Context, db *gorm.DB) *UserProfileLogic {
 // @Description: 提交个人信息
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) error {
-	return service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
+	if len(req.ExperienceTags) + len(req.InterestTags) + len(req.LoveExpectationTags) + len(req.LifeStyleTags) > 10 {
+		return errors.New("标签数量不能大于10个")
+	}
+	profileId, err := service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.ExperienceTags, model.ProfileTagTypeExperience)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.InterestTags, model.ProfileTagTypeInterest)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.LoveExpectationTags, model.ProfileTagTypeLoveExpectation)
+	if err != nil {
+		return err
+	}
+
+	return service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.LifeStyleTags, model.ProfileTagTypeLifeStyle)
 }
 
 // UpdateUserProfile
