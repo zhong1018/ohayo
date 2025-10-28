@@ -63,7 +63,26 @@ func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) erro
 // @Description: 更新用户个人信息
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) UpdateUserProfile(req *request.UpdateProfileReq) error {
-	return service.NewUserProfileService(l.ctx, l.db).UpdateUserProfile(req)
+	if len(req.ExperienceTags) + len(req.InterestTags) + len(req.LoveExpectationTags) + len(req.LifeStyleTags) > 10 {
+		return errors.New("标签数量不能大于10个")
+	}
+	profileId, err := service.NewUserProfileService(l.ctx, l.db).UpdateUserProfile(req)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.ExperienceTags, model.ProfileTagTypeExperience)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.InterestTags, model.ProfileTagTypeInterest)
+	if err != nil {
+		return err
+	}
+	err = service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.LoveExpectationTags, model.ProfileTagTypeLoveExpectation)
+	if err != nil {
+		return err
+	}
+	return service.NewProfileTagService(l.ctx, l.db).CreateUserProfileTags(profileId, req.LifeStyleTags, model.ProfileTagTypeLifeStyle)
 }
 
 // UpdateProfileTag
@@ -150,6 +169,34 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 			})
 		}
 	}
+	var experienceTags []*response.ProfileTagItem
+	var interestTags []*response.ProfileTagItem
+	var loveExpectationTags []*response.ProfileTagItem
+	var lifeStyleTags []*response.ProfileTagItem
+	for _, tag := range profile.ProfileTags {
+		switch tag.Type {
+		case model.ProfileTagTypeExperience:
+			experienceTags = append(experienceTags, &response.ProfileTagItem{
+				Id:   tag.ID,
+				Title: tag.Title,
+			})
+		case model.ProfileTagTypeInterest:
+			interestTags = append(interestTags, &response.ProfileTagItem{
+				Id:   tag.ID,
+				Title: tag.Title,
+			})
+		case model.ProfileTagTypeLoveExpectation:
+			loveExpectationTags = append(loveExpectationTags, &response.ProfileTagItem{
+				Id:   tag.ID,
+				Title: tag.Title,
+			})
+		case model.ProfileTagTypeLifeStyle:
+			lifeStyleTags = append(lifeStyleTags, &response.ProfileTagItem{
+				Id:   tag.ID,
+				Title: tag.Title,
+			})
+		}
+	}
 	return &response.UserProfileResp{
 		Nickname:                profile.Nickname,
 		Gender:                  profile.Gender,
@@ -182,7 +229,23 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		FindBodyTypes:           profile.FindBodyTypes,       // 寻找的体型列表
 		FindEducationLevels:     profile.FindEducationLevels, // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
 		FindOtherIntro:          profile.FindOtherIntro,      // 寻找的其他介绍
+		ExperienceTags:          experienceTags,              // 经历标签
+		InterestTags:            interestTags,                // 兴趣标签
+		LoveExpectationTags:     loveExpectationTags,         // 恋爱期待标签
+		LifeStyleTags:           lifeStyleTags,               // 生活方式标签
 	}, nil
+}
+
+// ViewUserProfile
+// @Description: 查看参赛嘉宾个人信息
+// @since 2024-09-12 18:44:28
+func (l *UserProfileLogic) ViewSignUpUserProfile(req request.ViewActivityProfileReq) (*response.UserProfileResp, error) {
+	err := service.NewUserSignUpService(l.ctx, l.db).CheckUserSignUped(req.ActivityId, req.UserId, req.ViewUserId)
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+	return l.GetUserProfile(req.ViewUserId)
 }
 
 // GetAllJobConfig

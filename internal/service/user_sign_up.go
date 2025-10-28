@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	_const "ohayo/internal/common/consts"
 	"ohayo/internal/model"
 	"ohayo/pkg/wslogger"
 
@@ -96,4 +97,38 @@ func (s *UserSignUpService) GetUserSignUp(userId int, activityId int) (*model.Us
 // UpdateSignUpStatus
 func (s *UserSignUpService) UpdateSignUpStatus(userId int, activityId int, status int) error {
 	return s.db.Model(&model.UserSignUp{}).Where("user_id = ? and activity_id = ?", userId, activityId).Update("status", status).Error
+}
+
+// CheckUserSignUped 检查用户是否报名完成
+func (s *UserSignUpService) CheckUserSignUped(activityId int, userId int, viewUserId int) error {
+	activity, err := NewActivityService(s.ctx, s.db).Detail(activityId)
+	if err != nil {
+		return err
+	}
+	if activity.IsSignInEnd == _const.No {
+		return errors.New("还未过签到结束时间,无法查看嘉宾资料")
+	}
+	userSignUp, err := s.GetUserSignUp(userId, activityId)
+	if err != nil {
+		return err
+	}
+	if userSignUp == nil {
+		return errors.New("用户未报名")
+	}
+	if userSignUp.Status != model.UserSignUpStatusCompleted {
+		return errors.New("用户未报名完成")
+	}
+	if viewUserId != userId {
+		viewUserSignUp, err := s.GetUserSignUp(viewUserId, activityId)
+		if err != nil {
+			return err
+		}
+		if viewUserSignUp == nil {
+			return errors.New("用户未报名")
+		}
+		if viewUserSignUp.Status != model.UserSignUpStatusCompleted {
+			return errors.New("用户未报名完成")
+		}
+	}
+	return nil
 }

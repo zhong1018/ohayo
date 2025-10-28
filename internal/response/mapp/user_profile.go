@@ -34,4 +34,13 @@ type UserProfileResp struct {
 	FindBodyTypes           model.Itemds        `json:"find_body_types"`            // 寻找的体型列表
 	FindEducationLevels     model.Itemds        `json:"find_education_levels"`      // 寻找的学历列表 大学本科 2.硕士 3.博士 5.专科
 	FindOtherIntro          string              `json:"find_other_intro"`           // 寻找的其他介绍
+	ExperienceTags          []*ProfileTagItem          `json:"experience_tags"`            // 经历标签
+	InterestTags            []*ProfileTagItem          `json:"interest_tags"`              // 兴趣标签
+	LoveExpectationTags     []*ProfileTagItem          `json:"love_expectation_tags"`      // 恋爱期待标签
+	LifeStyleTags           []*ProfileTagItem          `json:"life_style_tags"`            // 生活方式标签
+}
+
+type ProfileTagItem struct {
+	Id   int    `json:"id"`   // 标签ID
+	Title string `json:"title"` // 标签名称
 }

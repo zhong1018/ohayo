@@ -5,6 +5,7 @@ import (
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
 	logic "ohayo/internal/logic/mapp/activity"
+	userProfileLogic "ohayo/internal/logic/mapp/user_profile"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
@@ -171,4 +172,31 @@ func AvtivitySignUpInfo(ctx *gin.Context) {
 		return
 	}
 	resp.OkWithData(ctx, activitySignUpInfo)
+}
+
+// 查看活动嘉宾详情
+// @Summary 查看活动嘉宾详情
+// @Description 查看活动嘉宾详情接口
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Param data body request.ViewActivityProfileReq true "查看活动嘉宾详情请求参数"
+// @Success 200 {object} resp.Response{data=response.UserProfileResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/view_user_profile [post]
+// @since 2024-06-20 15:46:55
+func ViewActivityUserProfile(ctx *gin.Context) {
+	var req request.ViewActivityProfileReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	req.UserId = request.GetUserId(ctx)
+	logic := userProfileLogic.NewUserProfileLogic(ctx, global.DB)
+	profile, err := logic.ViewSignUpUserProfile(req)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, profile)
 }

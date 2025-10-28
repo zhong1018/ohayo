@@ -33,6 +33,7 @@ type ActivityItem struct {
 	ManPriceJp       float64            `json:"man_price_jp"`     // 男生报名费用（日元）
 	WomanPrice       float64            `json:"woman_price"`           // 女生报名费用
 	WomanPriceJp     float64            `json:"woman_price_jp"` // 女生报名费用（日元）
+	IsSignInEnd      int                `json:"is_sign_in_end"` // 是否签到结束 1.是 2.否
 	Profiles         []*UserProfileItem `json:"profiles"`                                                                                       // 报名的用户列表
 	StartTime        int64              `json:"start_time"`                      // 活动开始时间
 	EndTime          int64              `json:"end_time"`                         // 活动结束时间
