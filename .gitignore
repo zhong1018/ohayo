@@ -88,6 +88,7 @@ profile.out
 /cmd/logs
 /cmd/dal
 /cmd/ohayo
+/cmd/*.xml
 /cmd/config.local.json
 /cmd/config.test.json
 /cmd/config.release.json
