@@ -8,7 +8,7 @@ import (
 	"github.com/pkg/errors"
 )
 
-// haystack supported types: slice, array or map
+// haystack supported types: slice, array or map``
 func InArray(needle interface{}, haystack interface{}) bool {
 	val := reflect.ValueOf(haystack)
 	switch val.Kind() {

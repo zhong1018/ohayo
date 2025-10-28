@@ -6,6 +6,10 @@ const (
 	LocationTypeCity = 3 // 城市
 )
 
+var HaveStateCountryIdList = []int{
+	1,757,1517,2197,2356,4031,
+} // 有省份的国家列表 中国 澳大利亚 韩国 马来西亚 美国 英国
+
 const TableNameLocation = "location"
 
 type Location struct {

@@ -233,6 +233,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		InterestTags:            interestTags,                // 兴趣标签
 		LoveExpectationTags:     loveExpectationTags,         // 恋爱期待标签
 		LifeStyleTags:           lifeStyleTags,               // 生活方式标签
+		RequiredFields:          profile.RequiredFields(),      // 必填字段为空的字段列表
 	}, nil
 }
 

@@ -3,6 +3,7 @@ package internal
 import (
 	"fmt"
 
+	"ohayo/internal/router/cron"
 	"ohayo/internal/router/manage"
 	"ohayo/internal/router/mapp"
 
@@ -57,6 +58,10 @@ func initRouter(ctx *cli.Context) *router.Router {
 		r.Router.Use(middleware.Cors(), middleware.AdminAuthMiddleware())
 		r.IncludeRouter(`/`,
 			manage.AdminRouter,
+		)
+	case `cron`:
+		r.IncludeRouter(`/`,
+			cron.ActivityRouter,
 		)
 	case `mapp`:
 		r.Router.Use(middleware.Cors(), middleware.AppBaseMiddleware())

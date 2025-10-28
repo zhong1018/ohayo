@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"ohayo/pkg/utils"
 	"time"
 
 	"gorm.io/plugin/soft_delete"
@@ -89,4 +90,67 @@ func (u *UserProfile) GetAge() int {
 // TableName UserLoginWay's table name
 func (*UserProfile) TableName() string {
 	return TableNameUserProfile
+}
+
+// RequiredFields 获取必填字段
+func (u *UserProfile) RequiredFields() []string {
+	var requiredFields []string
+	if u.Nickname == "" {
+		requiredFields = append(requiredFields, "nickname")
+	}
+	if u.BodyType == 0 {
+		requiredFields = append(requiredFields, "body_type")
+	}
+	if u.LocationCityId == 0 {
+		requiredFields = append(requiredFields, "location_city_id")
+	}
+	if u.HomeLocationCountryId == 0 {
+		requiredFields = append(requiredFields, "home_location_country_id")
+	}
+	if u.HomeLocationStateId == 0 {
+		if utils.InArray(u.HomeLocationCountryId, HaveStateCountryIdList) {
+			requiredFields = append(requiredFields, "home_location_state_id")
+		}
+	}
+	if u.HomeLocationCityId == 0 {
+		requiredFields = append(requiredFields, "home_location_city_id")
+	}
+	if u.Gender == 0 {
+		requiredFields = append(requiredFields, "gender")
+	}
+	if u.FindGender == 0 {
+		requiredFields = append(requiredFields, "find_gender")
+	}
+	if u.School == "" {
+		requiredFields = append(requiredFields, "school")
+	}
+	if u.JobId == 0 {
+		requiredFields = append(requiredFields, "job_id")
+	}
+	if u.JobName == "" {
+		requiredFields = append(requiredFields, "job_name")
+	}
+	if u.EducationLevel == 0 {
+		requiredFields = append(requiredFields, "education_level")
+	}
+	if u.Birth == 0 {
+		requiredFields = append(requiredFields, "birth")
+	}
+	if u.IncomeType == 0 {
+		requiredFields = append(requiredFields, "income_type")
+	}
+	if u.IncomeDisplay == 0 {
+		requiredFields = append(requiredFields, "income_display")
+	}
+	if u.Email == "" {
+		requiredFields = append(requiredFields, "email")
+	}
+	if u.Images == "" {
+		requiredFields = append(requiredFields, "images")
+	}
+	if u.Height == 0 {
+		requiredFields = append(requiredFields, "height")
+	}
+
+	return requiredFields
 }

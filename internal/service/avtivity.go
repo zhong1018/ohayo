@@ -14,7 +14,7 @@ import (
 	request "ohayo/internal/request"
 	requestMapp "ohayo/internal/request/mapp"
 	responseMapp "ohayo/internal/response/mapp"
-
+	responseCron "ohayo/internal/response/cron"
 	"github.com/google/uuid"
 	"github.com/gookit/config/v2"
 	"gorm.io/gorm"
@@ -552,4 +552,60 @@ func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.Avtivity
 		})
 	}
 	return &resp, nil
+}
+
+// ChangeActivitySignInEnd
+func (s *ActivityService) ChangeActivitySignInEnd() (responseCron.ChangeActivitySignInEndResp, error) {
+	var resp responseCron.ChangeActivitySignInEndResp
+	// activity_sign_in_time
+	endTime := time.Now().Unix() - int64(config.Int64("activity_sign_in_time"))
+	var activityList []*model.Activity
+	// 并且时间已经超过报名结束时间
+	if err := s.db.Model(&model.Activity{}).Where("is_sign_in_end = ? AND sign_in_end_time >= ?", _const.No, endTime).Find(&activityList).Error; err != nil {
+		return resp, err
+	}
+	for _, activity := range activityList {
+		resp.FilterActivityIds = append(resp.FilterActivityIds, activity.ID)
+		// 使用事务
+		err := s.db.WithContext(s.ctx).Transaction(func(tx *gorm.DB) error {
+			ns := NewActivityService(s.ctx, tx)
+			return ns.SetActivitySignInEnd(activity.ID)
+		})
+		if err != nil {
+			resp.IsNotify = true
+			resp.Results = append(resp.Results, responseCron.ChangeActivityResult{
+				ActivityId: activity.ID,
+				Success:    false,
+				ErrorMsg:   err.Error(),
+			})
+		} else {
+			resp.Results = append(resp.Results, responseCron.ChangeActivityResult{
+				ActivityId: activity.ID,
+				Success:    true,
+			})
+		}
+	}
+	return resp, nil
+}
+
+// 设置状态为签到结束 并且把所有虚拟用户的报名取消掉
+func (s *ActivityService) SetActivitySignInEnd(activityId int) error {
+	err := s.db.Model(&model.Activity{}).Where("id = ?", activityId).Update("is_sign_in_end", _const.Yes).Error
+	if err != nil {
+		return err
+	}
+	var fakerUserIds []int
+	err = s.db.Model(&model.User{}).Where("is_fake = ?", _const.Yes).Pluck("id", &fakerUserIds).Error
+	if err != nil {
+		return err
+	}
+	if len(fakerUserIds) == 0 {
+		return nil
+	}
+	// 删除所有虚拟用户的报名记录
+	if err := s.db.Unscoped().Delete(&model.UserSignUp{}, "activity_id = ? AND user_id IN ?", activityId, fakerUserIds).Error; err != nil {
+		return err
+	}
+
+	return nil
 }
