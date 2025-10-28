@@ -16,7 +16,7 @@ import (
 // @Produce json
 // @Success 200 {object} resp.Response{data=cron.ChangeActivitySignInEndResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /activity/change_sign_in_end [post]
+// @Router /activity/change_sign_in_end [get]
 // @since 2024-06-20 15:46:55
 func ChangeActivitySignInEnd(ctx *gin.Context) {
 	l := logic.NewActivityLogic(ctx, global.DB)

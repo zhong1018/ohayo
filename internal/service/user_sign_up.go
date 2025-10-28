@@ -124,10 +124,10 @@ func (s *UserSignUpService) CheckUserSignUped(activityId int, userId int, viewUs
 			return err
 		}
 		if viewUserSignUp == nil {
-			return errors.New("用户未报名")
+			return errors.New("嘉宾未报名")
 		}
 		if viewUserSignUp.Status != model.UserSignUpStatusCompleted {
-			return errors.New("用户未报名完成")
+			return errors.New("嘉宾未报名完成")
 		}
 	}
 	return nil

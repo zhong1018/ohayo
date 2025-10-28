@@ -12,5 +12,5 @@ import (
 
 func ActivityRouter(group *gin.RouterGroup) {
 	activityGroup := group.Group(`activity`)
-	activityGroup.POST(`change_sign_in_end`, cron.ChangeActivitySignInEnd)
+	activityGroup.GET(`change_sign_in_end`, cron.ChangeActivitySignInEnd)
 }

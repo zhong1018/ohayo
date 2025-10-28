@@ -561,7 +561,7 @@ func (s *ActivityService) ChangeActivitySignInEnd() (responseCron.ChangeActivity
 	endTime := time.Now().Unix() - int64(config.Int64("activity_sign_in_time"))
 	var activityList []*model.Activity
 	// 并且时间已经超过报名结束时间
-	if err := s.db.Model(&model.Activity{}).Where("is_sign_in_end = ? AND sign_in_end_time >= ?", _const.No, endTime).Find(&activityList).Error; err != nil {
+	if err := s.db.Model(&model.Activity{}).Where("is_sign_in_end = ? AND start_time <= ?", _const.No, endTime).Find(&activityList).Error; err != nil {
 		return resp, err
 	}
 	for _, activity := range activityList {
