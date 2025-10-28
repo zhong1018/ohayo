@@ -2,6 +2,7 @@ package mapp
 
 import (
 	acLogic "ohayo/internal/logic/mapp/activity"
+	commonLogic "ohayo/internal/logic/mapp/common"
 	"ohayo/internal/logic/mapp/ctest"
 	logic "ohayo/internal/logic/mapp/user_profile"
 	"path/filepath"
@@ -25,7 +26,7 @@ import (
 // @Accept json
 // @Produce json
 // @Param data body request.FakeSubmitProfileReq true "初始化假用户请求参数"
-// @Success 200 {object} resp.Response{data=string} "成功"
+// @Success 200 {object} resp.Response "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /backend/init_fake_user [post]
 func InitFakeUser(ctx *gin.Context) {
@@ -82,7 +83,7 @@ func InitFakeUser(ctx *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param data body request.FakerSignUpActivityReq true "虚拟用户报名活动请求参数"
-// @Success 200 {object} resp.Response{data=string} "成功"
+// @Success 200 {object} resp.Response "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /backend/fake_sign_up_activity [post]
 func FakerSignUpActivity(ctx *gin.Context) {
@@ -144,4 +145,37 @@ func UploadFileToR2(ctx *gin.Context) {
 		return
 	}
 	resp.OkWithData(ctx, statusCode)
+}
+
+// InitTagList
+// @Summary 初始化标签列表
+// @Description 初始化标签列表
+// @Tags Backend
+// @Accept json
+// @Produce json
+// @Param data body mapp.InitTagListReq true "初始化标签列表请求参数"
+// @Success 200 {object} resp.Response{data=[]int} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /backend/init_tag_list [post]
+func InitTagList(ctx *gin.Context) {
+	req := request.InitTagListReq{}
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	err := global.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		logic := commonLogic.NewCommonLogic(ctx, tx)
+		tagIds := logic.InitTagList(req)
+		if logic.HasError() {
+			return logic.Error
+		}
+
+		resp.OkWithData(ctx, tagIds)
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
 }

@@ -92,3 +92,24 @@ func GetLocationInfo(ctx *gin.Context) {
 
 	resp.OkWithData(ctx, res)
 }
+
+// GetTagList
+// @Summary 获取标签列表
+// @Description 获取标签列表
+// @Tags 配置-无需鉴权
+// @Accept json
+// @Produce json
+// @Success 200 {object} resp.Response{data=response.TagConfigResp} "成功"
+// @Failure 400 {object} resp.Response "失败"
+// @Router /config/tag_list [get]
+// @since 2025-06-03 11:03:34
+func GetTagList(ctx *gin.Context) {
+	logic := logic.NewCommonLogic(ctx, global.DB)
+	res := logic.GetTagList()
+	if logic.HasError() {
+		resp.FailWithMessage(ctx, logic.Error.Error())
+		return
+	}
+
+	resp.OkWithData(ctx, res)
+}

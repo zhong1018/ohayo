@@ -8,3 +8,10 @@ type UploadPresignedUrlRequest struct {
 type LocationInfoReq struct {
 	ParentID int `json:"parent_id"` // 父级位置ID 0的话查国家 其他的传具体id
 }
+
+type InitTagListReq struct {
+	ExperienceTags      []string `json:"experience_tags"`       // 经历标签
+	InterestTags        []string `json:"interest_tags"`         // 兴趣标签
+	LoveExpectationTags []string `json:"love_expectation_tags"` // 恋爱标签
+	LifeStyleTags       []string `json:"life_style_tags"`       // 生活方式标签
+}

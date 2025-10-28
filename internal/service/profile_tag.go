@@ -108,3 +108,13 @@ func (s *ProfileTagService) CreateUserProfileTags(profileId int, tagIds []int, t
 	}
 	return nil
 }
+
+// GetTagByTypes 根据标签类型获取标签
+func (s *ProfileTagService) GetTagByTypes(tagTypes []int) ([]*model.ProfileTag, error) {
+	var tagConfigs []*model.ProfileTag
+	err := s.db.Where("type IN ?", tagTypes).Find(&tagConfigs).Error
+	if err != nil {
+		return nil, err
+	}
+	return tagConfigs, nil
+}
