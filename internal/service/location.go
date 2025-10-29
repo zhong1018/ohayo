@@ -29,7 +29,7 @@ func NewLocationService(ctx context.Context, db *gorm.DB) *LocationService {
 // @since 2025-06-03 11:03:34
 func (s *LocationService) GetLocationByParentID(parentID int) ([]*model.Location, error) {
 	var locations []*model.Location
-	err := s.db.Where("parent_id = ?", parentID).Find(&locations).Error
+	err := s.db.Where("parent_id = ?", parentID).Order("sort desc").Find(&locations).Error
 	if err != nil {
 		return nil, err
 	}

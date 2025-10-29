@@ -3,6 +3,8 @@ package activity
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"strings"
 
 	"ohayo/internal/model"
 
@@ -41,7 +43,12 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 		return nil, err
 	}
 	signUpStatusMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedStatusMap(req.UserId)
-	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(req.UserId, list)
+	userProfile, err := service.NewUserProfileService(l.ctx, l.db).GetUserProfile(req.UserId)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		l.AddError(err)
+		return nil, err
+	}
+	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(userProfile, list)
 	var respList []*response.ActivityItem
 	for _, item := range list {
 		signUpStatus := model.UserNoSignUped
@@ -67,10 +74,18 @@ func (l *ActivityLogic) ListActivity(req *request.ListActivityReq) ([]*response.
 					}
 					tags = append(tags, tag.Title)
 				}
+				nickName := profile.Nickname
+				if userProfile.ID == 0 || len(userProfile.RequiredFields()) > 0 {
+					// 打码 例如 abc=>a** 或 张三=>张*
+					runes := []rune(profile.Nickname)
+					if len(runes) > 0 {
+						nickName = string(runes[0]) + strings.Repeat("*", len(runes)-1)
+					}
+				}
 				profileItems = append(profileItems, &response.UserProfileItem{
 					ID:       profile.ID,
 					UserID:   profile.UserID,
-					Nickname: profile.Nickname,
+					Nickname: nickName,
 					Avatar:   images[0],
 					Gender:   profile.Gender,
 					Age:      profile.GetAge(),
@@ -120,7 +135,12 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 	if userSignUp != nil {
 		signUpStatus = userSignUp.Status
 	}
-	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(userId, []*model.Activity{item})
+	userProfile, err := service.NewUserProfileService(l.ctx, l.db).GetUserProfile(userId)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		l.AddError(err)
+		return nil, err
+	}
+	signUpUserProfileMap := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpedProfileMap(userProfile, []*model.Activity{item})
 	var profileItems []*response.UserProfileItem
 	if _, ok := signUpUserProfileMap[item.ID]; ok {
 		for _, profile := range signUpUserProfileMap[item.ID] {
@@ -140,10 +160,18 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 				}
 				tags = append(tags, tag.Title)
 			}
+			nickName := profile.Nickname
+			if userProfile.ID == 0 || len(userProfile.RequiredFields()) > 0 {
+				// 打码 例如 abc=>a** 或 张三=>张*
+				runes := []rune(profile.Nickname)
+				if len(runes) > 0 {
+					nickName = string(runes[0]) + strings.Repeat("*", len(runes)-1)
+				}
+			}
 			profileItems = append(profileItems, &response.UserProfileItem{
 				ID:       profile.ID,
 				UserID:   profile.UserID,
-				Nickname: profile.Nickname,
+				Nickname: nickName,
 				Avatar:   images[0],
 				Gender:   profile.Gender,
 				Age:      profile.GetAge(),

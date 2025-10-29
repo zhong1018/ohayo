@@ -40,13 +40,8 @@ func (s *UserSignUpService) GetUserSignUpedStatusMap(userId int) map[int]int {
 }
 
 // GetUserSignUpedProfileMap
-func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*model.Activity) map[int][]*model.UserProfile {
+func (s *UserSignUpService) GetUserSignUpedProfileMap(userProfile *model.UserProfile, activitys []*model.Activity) map[int][]*model.UserProfile {
 	if len(activitys) <= 0 {
-		return map[int][]*model.UserProfile{}
-	}
-	userProfile, err := NewUserProfileService(s.ctx, s.db).GetUserProfile(userId)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		wslogger.Errorf("GetUserSignUpedProfileMap err: %v", err)
 		return map[int][]*model.UserProfile{}
 	}
 	activityIds := []int{}
@@ -62,7 +57,7 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userId int, activitys []*m
 	case model.UserProfileGenderFemale:
 		findOrder = "user_profile.gender desc, "
 	}
-	err = s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
+	err := s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
 		Joins("left join user_profile ON user_sign_up.user_id = user_profile.user_id").
 		Where("activity_id in ? and status = ?", activityIds, model.UserSignUpStatusCompleted).
 		Order(
