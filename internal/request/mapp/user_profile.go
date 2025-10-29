@@ -16,7 +16,7 @@ type SubmitProfileReq struct {
 	FindLocationCityIds   model.Itemds `json:"find_location_city_ids" validate:"-|max_len:4" message:"max:想找对象的日本城市id数量不能大于4个"`                                                                     // 想找对象的日本城市id
 	FindEducationLevels   model.Itemds `json:"find_education_levels" validate:"-|max_len:4" message:"max:寻找的学历列表数量不能大于4个"`                                                                          // 寻找的学历列表 1.大学本科 2.硕士 3.博士 5.专科
 	FindBodyTypes         model.Itemds `json:"find_body_types" validate:"-|max_len:4" message:"max:寻找的体型列表数量不能大于4个"`                                                                                // 寻找的体型列表
-	FindOtherIntro        string       `json:"find_other_intro" validate:"-|min_len:15|max_len:500" message:"min_len:寻找的其他介绍长度不能小于15个字符|max_len:寻找的其他介绍长度不能大于500个字符"`                               // 寻找的其他介绍
+	FindOtherIntro        string       `json:"find_other_intro" validate:"-|min_len:1|max_len:500" message:"min_len:寻找的其他介绍长度不能小于1个字符|max_len:寻找的其他介绍长度不能大于500个字符"`                               // 寻找的其他介绍
 	Gender                int          `json:"gender" validate:"required|in:1,2" message:"required:性别不能为空|in:性别必须为1或2"`                                                                             // 性别 // 1.男 2.女
 	FindGender            int          `json:"find_gender" validate:"required|in:1,2" message:"required:想找对象的性别不能为空|in:想找对象的性别必须为1或2"`                                                              // 想找对象的性别 // 1.男 2.女
 	School                string       `json:"school" validate:"required|min_len:4|max_len:100" message:"required:毕业学校不能为空|min_len:毕业学校长度不能小于4个字符|max_len:毕业学校长度不能大于100个字符"`                        // 毕业学校
@@ -56,7 +56,7 @@ type UpdateProfileReq struct {
 	FindLocationCityIds   model.Itemds `json:"find_location_city_ids" validate:"-|max_len:4" message:"max:想找对象的日本城市id数量不能大于4个"`                                                                     // 想找对象的日本城市id
 	FindEducationLevels   model.Itemds `json:"find_education_levels" validate:"-|max_len:4" message:"max:寻找的学历列表数量不能大于4个"`                                                                          // 寻找的学历列表 1.大学本科 2.硕士 3.博士 5.专科
 	FindBodyTypes         model.Itemds `json:"find_body_types" validate:"-|max_len:4" message:"max:寻找的体型列表数量不能大于4个"`                                                                                // 寻找的体型列表
-	FindOtherIntro        string       `json:"find_other_intro" validate:"-|min_len:15|max_len:500" message:"min_len:寻找的其他介绍长度不能小于15个字符|max_len:寻找的其他介绍长度不能大于500个字符"`                               // 寻找的其他介绍
+	FindOtherIntro        string       `json:"find_other_intro" validate:"-|min_len:1|max_len:500" message:"min_len:寻找的其他介绍长度不能小于1个字符|max_len:寻找的其他介绍长度不能大于500个字符"`                               // 寻找的其他介绍
 	FindGender            int          `json:"find_gender" validate:"required|in:1,2" message:"required:想找对象的性别不能为空|in:想找对象的性别必须为1或2"`                                                              // 想找对象的性别 // 1.男 2.女
 	School                string       `json:"school" validate:"required|min_len:4|max_len:100" message:"required:毕业学校不能为空|min_len:毕业学校长度不能小于4个字符|max_len:毕业学校长度不能大于100个字符"`                        // 毕业学校
 	JobId                 int          `json:"job_id" validate:"required" message:"required:工作id不能为空"`                                                                                              // 职业配置id
