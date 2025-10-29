@@ -20,6 +20,7 @@ type UserProfileResp struct {
 	Birth                   int                 `json:"birth"`                      // 出生日期
 	IncomeType              int                 `json:"income_type"`                // 收入类型 1.1000元以下 2.1000-2000元 3.2000-3000元 4.3000-5000元 5.5000元以上
 	IncomeDisplay           int                 `json:"income_display"`             // 是否展示收入 1.展示 2.不展示
+	IsStable                int                 `json:"is_stable"`                  // 是否有永住 1.是 2.否
 	Email                   string              `json:"email"`                      // 邮箱
 	Images                  []string            `json:"images"`                     // 图片URL列表
 	Intro                   string              `json:"intro"`                      // 个人介绍

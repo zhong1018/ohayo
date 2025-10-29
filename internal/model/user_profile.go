@@ -56,6 +56,7 @@ type UserProfile struct {
 	FindBodyTypes         Itemds                `gorm:"column:find_body_types;type:json;not null" json:"find_body_types"`                            // 寻找的体型列表
 	FindEducationLevels   Itemds                `gorm:"column:find_education_levels;type:json;not null" json:"find_education_levels"`                // 寻找的学历列表 1.大学本科 2.硕士 3.博士 5.专科
 	FindOtherIntro        string                `gorm:"column:find_other_intro;type:varchar(511);not null;default ''" json:"find_other_intro"`       // 寻找的其他介绍
+	IsStable              int                   `gorm:"column:is_stable;type:tinyint;not null;default 0" json:"is_stable"`                           // 是否有常住 1.是 2.否
 	IsFake                int                   `gorm:"column:is_fake;type:tinyint;not null;default 2" json:"is_fake"`                               // 是否为假用户 1.是 2.否
 	CreateTime            int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"create_time"`            // 创建时间
 	UpdateTime            int                   `gorm:"column:update_time;type:int;not null;default 0;autoUpdateTime" json:"update_time"`            // 更新时间
@@ -149,6 +150,9 @@ func (u *UserProfile) RequiredFields() []string {
 	}
 	if u.Height == 0 {
 		requiredFields = append(requiredFields, "height")
+	}
+	if u.IsStable == 0 {
+		requiredFields = append(requiredFields, "is_stable")
 	}
 
 	return requiredFields

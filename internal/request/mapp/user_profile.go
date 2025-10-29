@@ -22,7 +22,7 @@ type SubmitProfileReq struct {
 	School                string       `json:"school" validate:"required|min_len:4|max_len:100" message:"required:毕业学校不能为空|min_len:毕业学校长度不能小于4个字符|max_len:毕业学校长度不能大于100个字符"`                        // 毕业学校
 	JobId                 int          `json:"job_id" validate:"required" message:"required:工作id不能为空"`                                                                                              // 职业配置id
 	JobName               string       `json:"job_name" validate:"required|min_len:2|max_len:10" message:"required:工作名称不能为空|min_len:工作名称长度不能小于2个字符|max_len:工作名称长度不能大于10个字符"`                        // 职业名称 只有其他的职业可以填写自定义 其他必须和配置一致
-	EducationLevel        int          `json:"education_level" validate:"required|in:1,2,3,4" message:"required:学历不能为空|in:学历必须为1、2、3、4"`                                                            // 学历 1.大学本科 2.硕士 3.博士 4.其他
+	EducationLevel        int          `json:"education_level" validate:"required|in:1,2,3,4,5" message:"required:学历不能为空|in:学历必须为1、2、3、4、5"`                                                        // 学历 1.大学本科 2.硕士 3.博士 4.其他 5.大专
 	Birth                 int          `json:"birth" validate:"required" message:"required:出生时间不能为空"`                                                                                               // 出生时间戳
 	IncomeType            int          `json:"income_type" validate:"required|in:1,2,3,4,5,6,7,8" message:"required:收入类别不能为空|in:收入类别必须为1、2、3、4、5、6、7、8"`                                            // 收入类别 1.无收入 2.1-414万日元 3.414元-600万日元 4.6001-850万日元 5.851-1000万日元 6.1001-1500万日元 7. 1501-2000万日元 8. 2000元以上
 	IncomeDisplay         int          `json:"income_display" validate:"required|in:1,2" message:"required:是否展示收入不能为空|in:是否展示收入必须为1或2"`                                                             // 是否展示收入 1.展示 2.不展示
@@ -41,6 +41,7 @@ type SubmitProfileReq struct {
 	InterestTags          []int        `json:"interest_tags" validate:"-|max_len:5" message:"max:兴趣标签数量不能大于5个"`                                                                                     // 兴趣标签id
 	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-|max_len:5" message:"max:恋爱期待标签数量不能大于5个"`                                                                           // 恋爱期待标签id
 	LifeStyleTags         []int        `json:"life_style_tags" validate:"-|max_len:5" message:"max:生活方式标签数量不能大于5个"`                                                                                 // 生活方式标签id
+	IsStable              int          `json:"is_stable" validate:"required|in:1,2" message:"required:是否有常住不能为空|in:是否有常住必须为1或2"`                                                                   // 是否有永住 1.是 2.否
 	UserId                int          `json:"-"`                                                                                                                                                   // 用户ID
 }
 
@@ -60,7 +61,7 @@ type UpdateProfileReq struct {
 	School                string       `json:"school" validate:"required|min_len:4|max_len:100" message:"required:毕业学校不能为空|min_len:毕业学校长度不能小于4个字符|max_len:毕业学校长度不能大于100个字符"`                        // 毕业学校
 	JobId                 int          `json:"job_id" validate:"required" message:"required:工作id不能为空"`                                                                                              // 职业配置id
 	JobName               string       `json:"job_name" validate:"required|min_len:2|max_len:10" message:"required:工作名称不能为空|min_len:工作名称长度不能小于2个字符|max_len:工作名称长度不能大于10个字符"`                        // 职业名称 只有其他的职业可以填写自定义 其他必须和配置一致
-	EducationLevel        int          `json:"education_level" validate:"required|in:1,2,3,4" message:"required:学历不能为空|in:学历必须为1、2、3、4"`                                                            // 学历 1.大学本科 2.硕士 3.博士 4.其他
+	EducationLevel        int          `json:"education_level" validate:"required|in:1,2,3,4,5" message:"required:学历不能为空|in:学历必须为1、2、3、4、5"`                                                        // 学历 1.大学本科 2.硕士 3.博士 4.其他 5.大专
 	IncomeType            int          `json:"income_type" validate:"required|in:1,2,3,4,5,6,7,8" message:"required:收入类别不能为空|in:收入类别必须为1、2、3、4、5、6、7、8"`                                            // 收入类别 1.无收入 2.1-414万日元 3.414元-600万日元 4.6001-850万日元 5.851-1000万日元 6.1001-1500万日元 7. 1501-2000万日元 8. 2000元以上
 	IncomeDisplay         int          `json:"income_display" validate:"required|in:1,2" message:"required:是否展示收入不能为空|in:是否展示收入必须为1或2"`                                                             // 是否展示收入 1.展示 2.不展示
 	Email                 string       `json:"email" validate:"required|min_len:6|max_len:100|email" message:"required:邮箱不能为空|min_len:邮箱长度不能小于6个字符|max_len:邮箱长度不能大于100个字符|email:邮箱格式错误"`            // 邮箱
@@ -78,7 +79,8 @@ type UpdateProfileReq struct {
 	InterestTags          []int        `json:"interest_tags" validate:"-|max_len:5" message:"max:兴趣标签数量不能大于5个"`                                                                                     // 兴趣标签id
 	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-|max_len:5" message:"max:恋爱期待标签数量不能大于5个"`                                                                           // 恋爱期待标签id
 	LifeStyleTags         []int        `json:"life_style_tags" validate:"-|max_len:5" message:"max:生活方式标签数量不能大于5个"`                                                                                 // 生活方式标签id
-	UserId                int          `json:"-"`                                                                                                                                                   // 用户ID
+	IsStable              int          `json:"is_stable" validate:"required|in:1,2" message:"required:是否有常住不能为空|in:是否有常住必须为1或2"`                                                                   // 是否有永住 1.是 2.否
+	UserId int `json:"-"` // 用户ID
 }
 
 // FakeSubmitProfileReq

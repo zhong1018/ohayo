@@ -216,6 +216,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		Birth:                   profile.Birth,
 		IncomeType:              profile.IncomeType,
 		IncomeDisplay:           profile.IncomeDisplay,
+		IsStable:                profile.IsStable,            // 是否有永住 1.是 2.否
 		Email:                   profile.Email,
 		Images:                  images,
 		Intro:                   profile.Intro,
