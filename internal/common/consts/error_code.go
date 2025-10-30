@@ -18,6 +18,7 @@ const AppNotAllowRechargeErrorCode = 11000
 const AppNotAllowPayFirstProductErrorCode = 11001
 const UserProfileSubmitErrorCode = 11002
 const SignUpActivityGenderLimitErrorCode = 11003
+const UserProfileHasRequiredFieldsErrorCode = 11004 // 有必填的资料未填写
 
 // 后台错误码 从21000开始
 // 后台-角色相关
@@ -33,4 +34,5 @@ var ErrMsgCodeMap = map[string]int{
 	"不符合首充产品购买条件":  AppNotAllowPayFirstProductErrorCode,
 	"请勿重复提交个人信息":   UserProfileSubmitErrorCode,
 	"此性别报名人数已达上限":  SignUpActivityGenderLimitErrorCode,
+	"有必填的资料未填写":     UserProfileHasRequiredFieldsErrorCode,
 }

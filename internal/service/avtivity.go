@@ -156,6 +156,14 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 		return errors.New("未填写个人信息，无法报名")
 	}
 
+	userProfile, err := NewUserProfileService(s.ctx, s.db).GetUserProfile(req.UserId)
+	if err != nil {
+		return err
+	}
+	if len(userProfile.RequiredFields()) > 0 {
+		return errors.New("有必填的资料未填写")
+	}
+
 	if userSignUp.Activity == nil {
 		return errors.New("该活动已无法报名，去看看其他活动吧")
 	}
