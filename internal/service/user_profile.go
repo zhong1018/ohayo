@@ -146,6 +146,66 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) (i
 	if req.Intro != "" {
 		updateProfile["intro"] = req.Intro
 	}
+	if req.FindAgeMin != 0 {
+		updateProfile["find_age_min"] = req.FindAgeMin
+	}
+	if req.FindAgeMax != 0 {
+		updateProfile["find_age_max"] = req.FindAgeMax
+	}
+	if req.FindHeightMin != 0 {
+		updateProfile["find_height_min"] = req.FindHeightMin
+	}
+	if req.FindHeightMax != 0 {
+		updateProfile["find_height_max"] = req.FindHeightMax
+	}
+	if req.Height != 0 {
+		updateProfile["height"] = req.Height
+	}
+	if req.BodyType != 0 {
+		updateProfile["body_type"] = req.BodyType
+	}
+	if req.PersonalityType != 0 {
+		updateProfile["personality_type"] = req.PersonalityType
+	}
+	if req.LocationCityId != 0 {
+		updateProfile["location_city_id"] = req.LocationCityId
+	}
+	if req.HomeLocationCountryId != 0 {
+		updateProfile["home_location_country_id"] = req.HomeLocationCountryId
+	}
+	if req.HomeLocationStateId != 0 {
+		updateProfile["home_location_state_id"] = req.HomeLocationStateId
+	}
+	if req.HomeLocationCityId != 0 {
+		updateProfile["home_location_city_id"] = req.HomeLocationCityId
+	}
+	if len(req.FindLocationCityIds) > 0 {
+		updateProfile["find_location_city_ids"] = req.FindLocationCityIds
+	}
+	if len(req.FindEducationLevels) > 0 {
+		updateProfile["find_education_levels"] = req.FindEducationLevels
+	}
+	if len(req.FindBodyTypes) > 0 {
+		updateProfile["find_body_types"] = req.FindBodyTypes
+	}
+	if req.FindOtherIntro != "" {
+		updateProfile["find_other_intro"] = req.FindOtherIntro
+	}
+	if req.IncomeDisplay != 0 {
+		updateProfile["income_display"] = req.IncomeDisplay
+	}
+	if req.LifeIntro != "" {
+		updateProfile["life_intro"] = req.LifeIntro
+	}
+	if req.HobbyIntro != "" {
+		updateProfile["hobby_intro"] = req.HobbyIntro
+	}
+	if req.LifeStyleIntro != "" {
+		updateProfile["life_style_intro"] = req.LifeStyleIntro
+	}
+	if req.IsStable != 0 {
+		updateProfile["is_stable"] = req.IsStable
+	}
 	// 更新profile
 	err = s.db.Model(&model.UserProfile{}).Where("user_id = ?", req.UserId).Updates(updateProfile).Error
 	if err != nil {
