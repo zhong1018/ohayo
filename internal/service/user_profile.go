@@ -143,21 +143,6 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) (i
 		}
 		updateProfile["images"] = string(imageStr)
 	}
-	if req.Intro != "" {
-		updateProfile["intro"] = req.Intro
-	}
-	if req.FindAgeMin != 0 {
-		updateProfile["find_age_min"] = req.FindAgeMin
-	}
-	if req.FindAgeMax != 0 {
-		updateProfile["find_age_max"] = req.FindAgeMax
-	}
-	if req.FindHeightMin != 0 {
-		updateProfile["find_height_min"] = req.FindHeightMin
-	}
-	if req.FindHeightMax != 0 {
-		updateProfile["find_height_max"] = req.FindHeightMax
-	}
 	if req.Height != 0 {
 		updateProfile["height"] = req.Height
 	}
@@ -167,6 +152,12 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) (i
 	if req.IsStable != 0 {
 		updateProfile["is_stable"] = req.IsStable
 	}
+	
+	updateProfile["find_age_min"] = req.FindAgeMin
+	updateProfile["find_age_max"] = req.FindAgeMax
+	updateProfile["find_height_min"] = req.FindHeightMin
+	updateProfile["find_height_max"] = req.FindHeightMax
+	updateProfile["intro"] = req.Intro
 	updateProfile["personality_type"] = req.PersonalityType
 	updateProfile["location_city_id"] = req.LocationCityId
 	updateProfile["home_location_country_id"] = req.HomeLocationCountryId
