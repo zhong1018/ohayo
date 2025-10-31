@@ -101,12 +101,12 @@ func (s *ProfileTagService) DeleteTagsByProfile(profileId int, tagType int) erro
 
 // CreateUserProfileTags 创建用户配置文件标签关联
 func (s *ProfileTagService) CreateUserProfileTags(profileId int, tagIds []int, tagType int) error {
-	if len(tagIds) == 0 {
-		return s.DeleteTagsByProfile(profileId, tagType)
-	}
-	err := s.DeleteTagsByProfileId(profileId, tagIds)
+	err := s.DeleteTagsByProfile(profileId, tagType)
 	if err != nil {
 		return err
+	}
+	if len(tagIds) == 0 {
+		return nil
 	}
 	var userProfileTags []*model.UserProfileTags
 	for _, tagId := range tagIds {
