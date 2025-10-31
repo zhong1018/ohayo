@@ -86,10 +86,23 @@ func (s *ProfileTagService) DeleteTagsByProfileId(profileId int, tagIds []int) e
 	return nil
 }
 
+func (s *ProfileTagService) DeleteTagsByProfile(profileId int, tagType int) error {
+	var tagIds []int
+	err := s.db.Model(&model.ProfileTag{}).Where("type = ?", tagType).Pluck("id", &tagIds).Error
+	if err != nil {
+		return err
+	}
+	err = s.DeleteTagsByProfileId(profileId, tagIds)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 // CreateUserProfileTags 创建用户配置文件标签关联
 func (s *ProfileTagService) CreateUserProfileTags(profileId int, tagIds []int, tagType int) error {
 	if len(tagIds) == 0 {
-		return nil
+		return s.DeleteTagsByProfile(profileId, tagType)
 	}
 	err := s.DeleteTagsByProfileId(profileId, tagIds)
 	if err != nil {

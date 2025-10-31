@@ -117,7 +117,7 @@ func FakerSignUpActivity(ctx *gin.Context) {
 // @Accept multipart/form-data
 // @Produce json
 // @Param file formData file true "上传的文件"
-// @Param upload_scene formData string true "上传场景 1.用户个人信息图片 2.活动banner 3.职业配置icon"
+// @Param upload_scene formData int true "上传场景 1.用户个人信息图片 2.活动banner 3.职业配置icon"
 // @Success 200 {object} resp.Response{data=string} "成功，返回HTTP状态码"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Failure 500 {object} resp.Response "服务器内部错误"
@@ -139,12 +139,12 @@ func UploadFileToR2(ctx *gin.Context) {
 
 	fileExt := strings.TrimPrefix(filepath.Ext(fileHeader.Filename), ".") // 设置内容类型
 
-	statusCode, err := ctest.NewCTestLogic(ctx, global.DB).UploadFileToR2(file, fileExt, req.UploadScene)
+	fileUrl, err := ctest.NewCTestLogic(ctx, global.DB).UploadFileToR2(file, fileExt, req.UploadScene)
 	if err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
-	resp.OkWithData(ctx, statusCode)
+	resp.OkWithData(ctx, fileUrl)
 }
 
 // InitTagList

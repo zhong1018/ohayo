@@ -164,48 +164,22 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) (i
 	if req.BodyType != 0 {
 		updateProfile["body_type"] = req.BodyType
 	}
-	if req.PersonalityType != 0 {
-		updateProfile["personality_type"] = req.PersonalityType
-	}
-	if req.LocationCityId != 0 {
-		updateProfile["location_city_id"] = req.LocationCityId
-	}
-	if req.HomeLocationCountryId != 0 {
-		updateProfile["home_location_country_id"] = req.HomeLocationCountryId
-	}
-	if req.HomeLocationStateId != 0 {
-		updateProfile["home_location_state_id"] = req.HomeLocationStateId
-	}
-	if req.HomeLocationCityId != 0 {
-		updateProfile["home_location_city_id"] = req.HomeLocationCityId
-	}
-	if len(req.FindLocationCityIds) > 0 {
-		updateProfile["find_location_city_ids"] = req.FindLocationCityIds
-	}
-	if len(req.FindEducationLevels) > 0 {
-		updateProfile["find_education_levels"] = req.FindEducationLevels
-	}
-	if len(req.FindBodyTypes) > 0 {
-		updateProfile["find_body_types"] = req.FindBodyTypes
-	}
-	if req.FindOtherIntro != "" {
-		updateProfile["find_other_intro"] = req.FindOtherIntro
-	}
-	if req.IncomeDisplay != 0 {
-		updateProfile["income_display"] = req.IncomeDisplay
-	}
-	if req.LifeIntro != "" {
-		updateProfile["life_intro"] = req.LifeIntro
-	}
-	if req.HobbyIntro != "" {
-		updateProfile["hobby_intro"] = req.HobbyIntro
-	}
-	if req.LifeStyleIntro != "" {
-		updateProfile["life_style_intro"] = req.LifeStyleIntro
-	}
 	if req.IsStable != 0 {
 		updateProfile["is_stable"] = req.IsStable
 	}
+	updateProfile["personality_type"] = req.PersonalityType
+	updateProfile["location_city_id"] = req.LocationCityId
+	updateProfile["home_location_country_id"] = req.HomeLocationCountryId
+	updateProfile["home_location_state_id"] = req.HomeLocationStateId
+	updateProfile["home_location_city_id"] = req.HomeLocationCityId
+	updateProfile["find_location_city_ids"] = req.FindLocationCityIds
+	updateProfile["find_education_levels"] = req.FindEducationLevels
+	updateProfile["find_body_types"] = req.FindBodyTypes
+	updateProfile["find_other_intro"] = req.FindOtherIntro
+	updateProfile["income_display"] = req.IncomeDisplay
+	updateProfile["life_intro"] = req.LifeIntro
+	updateProfile["hobby_intro"] = req.HobbyIntro
+	updateProfile["life_style_intro"] = req.LifeStyleIntro
 	// 更新profile
 	err = s.db.Model(&model.UserProfile{}).Where("user_id = ?", req.UserId).Updates(updateProfile).Error
 	if err != nil {
