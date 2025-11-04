@@ -63,6 +63,7 @@ func (s *UserProfileService) SubmitUserProfile(req *request.SubmitProfileReq) (i
 		FindEducationLevels:   req.FindEducationLevels,
 		FindBodyTypes:         req.FindBodyTypes,
 		FindOtherIntro:        req.FindOtherIntro,
+		LocationCityId:        req.LocationCityId,
 		HomeLocationCountryId: req.HomeLocationCountryId,
 		HomeLocationStateId:   req.HomeLocationStateId,
 		HomeLocationCityId:    req.HomeLocationCityId,
@@ -152,7 +153,7 @@ func (s *UserProfileService) UpdateUserProfile(req *request.UpdateProfileReq) (i
 	if req.IsStable != 0 {
 		updateProfile["is_stable"] = req.IsStable
 	}
-	
+
 	updateProfile["find_age_min"] = req.FindAgeMin
 	updateProfile["find_age_max"] = req.FindAgeMax
 	updateProfile["find_height_min"] = req.FindHeightMin
