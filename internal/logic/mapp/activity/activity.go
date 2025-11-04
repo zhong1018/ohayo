@@ -165,7 +165,7 @@ func (l *ActivityLogic) DetailActivity(userId, activityId int) (*response.Activi
 				// 打码 例如 abc=>a** 或 张三=>张*
 				runes := []rune(profile.Nickname)
 				if len(runes) > 0 {
-					nickName = string(runes[0]) + strings.Repeat("*", len(runes)-1)
+					nickName = string(runes[0]) + strings.Repeat("*", 2)
 				}
 			}
 			profileItems = append(profileItems, &response.UserProfileItem{
