@@ -614,6 +614,13 @@ func (s *ActivityService) SetActivitySignInEnd(activityId int) error {
 	if err := s.db.Unscoped().Delete(&model.UserSignUp{}, "activity_id = ? AND user_id IN ?", activityId, fakerUserIds).Error; err != nil {
 		return err
 	}
+	// 清零fake报名人数
+	if err := s.db.Model(&model.Activity{}).Where("id = ?", activityId).Updates(map[string]interface{}{
+		"man_sign_up_fake_count":  0,
+		"woman_sign_up_fake_count": 0,
+	}).Error; err != nil {
+		return err
+	}
 
 	return nil
 }
