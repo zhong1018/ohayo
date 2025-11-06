@@ -1,0 +1,127 @@
+{
+    "app": {
+        "name": "ohayo",
+        "version": "1.2.0",
+        "port": {
+            "manage": 8291,
+            "web": 8292,
+            "cron": 8293,
+            "app": 8294
+        }
+    },
+    "feishu": {
+        "hook_url": "",
+        "secret": "",
+        "pay_hook_url": "",
+        "pay_secret": ""
+    },
+    "db": {
+        "addr": "127.0.0.1:3305",
+        "user": "root",
+        "password": "123456",
+        "database": "ohayo",
+        "max_idle": 5,
+        "max_open": 10,
+        "is_dev": false
+    },
+    "redis": {
+        "db_alias": "default",
+        "addr": "127.0.0.1:6379",
+        "password": "",
+        "db": 0,
+        "min_idle_conns": 4,
+        "prefix": "ohayo:sample"
+    },
+    "user_deactivate_time": 1296000,
+    "activity_sign_in_time": 1800,
+    "activity_product_title": "「Ohayo活动报名费」",
+    "wechat": {
+        "app_id": "app_id",
+        "app_secret": "app_secret",
+        "redirect_uri": "https://adaline-nonexpanded-dawson.ngrok-free.dev/get_code"
+    },
+    "wechat_pay": {
+        "app_id": "app_id",
+        "mch_id": "mch_id",
+        "serial_no": "serial_no",
+        "private_key": "private_key",
+        "apiv3_key": "apiv3_key",
+        "notify_url": "notify_url"
+    },
+    "firebase": {
+        "包名": {
+            "type": "",
+            "project_id": "",
+            "private_key_id": "",
+            "private_key": "n",
+            "client_email": "",
+            "client_id": "",
+            "auth_uri": "",
+            "token_uri": "",
+            "auth_provider_x509_cert_url": "",
+            "client_x509_cert_url": "",
+            "universe_domain": ""
+        }
+    },
+    "line": {
+        "包名": {
+            "client_id": "",
+            "client_secret": ""
+        }
+    },
+    "apple_pay": {
+        "包名": {
+            "iss": "",
+            "bid": "",
+            "kid": "",
+            "private_key": ""
+        }
+    },
+    "google_pay": {
+        "包名": {
+            "type": "",
+            "project_id": "",
+            "private_key_id": "",
+            "private_key": "",
+            "client_email": "",
+            "client_id": "",
+            "auth_uri": "",
+            "token_uri": "",
+            "auth_provider_x509_cert_url": "",
+            "client_x509_cert_url": "",
+            "universe_domain": ""
+        }
+    },
+    "adjust": {
+        "包名": {
+            "app_token": "",
+            "event_token": {
+                "revenue": ""
+            },
+            "revenue_retry_limit": 3
+        }
+    },
+    "maintain_switch": {
+        "app": false,
+        "manage": false,
+        "web": false
+    },
+    "token_jwt_salt": {
+        "app": "12345",
+        "manage": "ANHLKL",
+        "web": "24680"
+    },
+    "r2_aws": {
+        "access_key_id": "aaa",
+        "secret_access_key": "aaa",
+        "region": "aaa",
+        "session_token": "",
+        "file_url": "https://xxx/",
+        "account_id": "aaaaa",
+        "bucket": "aaaaa"
+    },
+    "notify_helper_cfg": {
+        "expire_second": 11
+    },
+    "user_register_gift_coin": 2000
+}
