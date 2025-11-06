@@ -33,14 +33,14 @@ type SubmitProfileReq struct {
 	LifeIntro             string       `json:"life_intro" validate:"min_len:15|max_len:500" message:"min_len:生活介绍长度不能小于15个字符|max_len:生活介绍长度不能大于500个字符"`                                            // 生活介绍
 	HobbyIntro            string       `json:"hobby_intro" validate:"min_len:15|max_len:500" message:"min_len:性格与兴趣爱好长度不能小于15个字符|max_len:性格与兴趣爱好长度不能大于500个字符"`                                     // 性格与兴趣爱好
 	LifeStyleIntro        string       `json:"life_style_intro" validate:"min_len:15|max_len:500" message:"min_len:生活方式与习惯长度不能小于15个字符|max_len:生活方式与习惯长度不能大于500个字符"`                                // 生活方式与习惯
-	FindAgeMin            int          `json:"find_age_min" validate:"-|min:18|max:60|lt_field:FindAgeMax" message:"min:寻找的年龄下限不能小于18岁|max:寻找的年龄下限不能大于60岁|lt_field:寻找的年龄下限需要小于寻找的年龄上限"`            // 寻找的年龄下限
+	FindAgeMin            int          `json:"find_age_min" validate:"-|min:18|max:60|lte_field:FindAgeMax" message:"min:寻找的年龄下限不能小于18岁|max:寻找的年龄下限不能大于60岁|lt_field:寻找的年龄下限需要小于等于寻找的年龄上限"`            // 寻找的年龄下限
 	FindAgeMax            int          `json:"find_age_max" validate:"-|min:18|max:60" message:"min:寻找的年龄上限不能小于18岁|max:寻找的年龄上限不能大于60岁"`                                                            // 寻找的年龄上限
-	FindHeightMin         int          `json:"find_height_min" validate:"-|min:140|max:250|lt_field:FindHeightMax" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高下限不能大于250cm|lt_field:寻找的身高下限要小于寻找的身高上限"` // 寻找的身高下限
+	FindHeightMin         int          `json:"find_height_min" validate:"-|min:140|max:250|lte_field:FindHeightMax" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高下限不能大于250cm|lt_field:寻找的身高下限要小于等于寻找的身高上限"` // 寻找的身高下限
 	FindHeightMax         int          `json:"find_height_max" validate:"-|min:140|max:250" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高上限不能大于250cm"`                                                   // 寻找的身高上限
-	ExperienceTags        []int        `json:"experience_tags" validate:"-|max_len:5" message:"max:经历标签数量不能大于5个"`                                                                                  // 经历标签id
-	InterestTags          []int        `json:"interest_tags" validate:"-|max_len:5" message:"max:兴趣标签数量不能大于5个"`                                                                                    // 兴趣标签id
-	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-|max_len:5" message:"max:恋爱期待标签数量不能大于5个"`                                                                          // 恋爱期待标签id
-	LifeStyleTags         []int        `json:"life_style_tags" validate:"-|max_len:5" message:"max:生活方式标签数量不能大于5个"`                                                                                // 生活方式标签id
+	ExperienceTags        []int        `json:"experience_tags" validate:"-"`                                                                                                                       // 经历标签id
+	InterestTags          []int        `json:"interest_tags" validate:"-"`                                                                                                                         // 兴趣标签id
+	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-"`                                                                                                                 // 恋爱期待标签id
+	LifeStyleTags         []int        `json:"life_style_tags" validate:"-"`                                                                                                                       // 生活方式标签id
 	IsStable              int          `json:"is_stable" validate:"required|in:1,2" message:"required:是否有常住不能为空|in:是否有常住必须为1或2"`                                                                   // 是否有永住 1.是 2.否
 	UserId                int          `json:"-"`                                                                                                                                                  // 用户ID
 }
@@ -71,14 +71,14 @@ type UpdateProfileReq struct {
 	LifeIntro             string       `json:"life_intro" validate:"min_len:15|max_len:500" message:"min_len:生活介绍长度不能小于15个字符|max_len:生活介绍长度不能大于500个字符"`                                            // 生活介绍
 	HobbyIntro            string       `json:"hobby_intro" validate:"min_len:15|max_len:500" message:"min_len:性格与兴趣爱好长度不能小于15个字符|max_len:性格与兴趣爱好长度不能大于500个字符"`                                     // 性格与兴趣爱好
 	LifeStyleIntro        string       `json:"life_style_intro" validate:"min_len:15|max_len:500" message:"min_len:生活方式与习惯长度不能小于15个字符|max_len:生活方式与习惯长度不能大于500个字符"`                                // 生活方式与习惯
-	FindAgeMin            int          `json:"find_age_min" validate:"-|min:18|max:60|lt_field:FindAgeMax" message:"min:寻找的年龄下限不能小于18岁|max:寻找的年龄下限不能大于60岁|lt_field:寻找的年龄下限需要小于寻找的年龄上限"`            // 寻找的年龄下限
+	FindAgeMin            int          `json:"find_age_min" validate:"-|min:18|max:60|lte_field:FindAgeMax" message:"min:寻找的年龄下限不能小于18岁|max:寻找的年龄下限不能大于60岁|lt_field:寻找的年龄下限需要小于等于寻找的年龄上限"`            // 寻找的年龄下限
 	FindAgeMax            int          `json:"find_age_max" validate:"-|min:18|max:60" message:"min:寻找的年龄上限不能小于18岁|max:寻找的年龄上限不能大于60岁"`                                                            // 寻找的年龄上限
-	FindHeightMin         int          `json:"find_height_min" validate:"-|min:140|max:250|lt_field:FindHeightMax" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高下限不能大于250cm|lt_field:寻找的身高下限要小于寻找的身高上限"` // 寻找的身高下限
+	FindHeightMin         int          `json:"find_height_min" validate:"-|min:140|max:250|lte_field:FindHeightMax" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高下限不能大于250cm|lt_field:寻找的身高下限要小于等于寻找的身高上限"` // 寻找的身高下限
 	FindHeightMax         int          `json:"find_height_max" validate:"-|min:140|max:250" message:"min:寻找的身高下限不能小于140cm|max:寻找的身高上限不能大于250cm"`                                                   // 寻找的身高上限
-	ExperienceTags        []int        `json:"experience_tags" validate:"-|max_len:5" message:"max:经历标签数量不能大于5个"`                                                                                  // 经历标签id
-	InterestTags          []int        `json:"interest_tags" validate:"-|max_len:5" message:"max:兴趣标签数量不能大于5个"`                                                                                    // 兴趣标签id
-	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-|max_len:5" message:"max:恋爱期待标签数量不能大于5个"`                                                                          // 恋爱期待标签id
-	LifeStyleTags         []int        `json:"life_style_tags" validate:"-|max_len:5" message:"max:生活方式标签数量不能大于5个"`                                                                                // 生活方式标签id
+	ExperienceTags        []int        `json:"experience_tags" validate:"-"`                                                                                  // 经历标签id
+	InterestTags          []int        `json:"interest_tags" validate:"-"`                                                                                    // 兴趣标签id
+	LoveExpectationTags   []int        `json:"love_expectation_tags" validate:"-"`                                                                          // 恋爱期待标签id
+	LifeStyleTags         []int        `json:"life_style_tags" validate:"-"`                                                                                // 生活方式标签id
 	IsStable              int          `json:"is_stable" validate:"required|in:1,2" message:"required:是否有常住不能为空|in:是否有常住必须为1或2"`                                                                   // 是否有永住 1.是 2.否
 	UserId                int          `json:"-"`                                                                                                                                                  // 用户ID
 }
