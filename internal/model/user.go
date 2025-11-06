@@ -19,6 +19,10 @@ const (
 	// 用户来源
 	UserSourceTypeOrganic   = 1 // 自然流量
 	UserSourceTypeMarketing = 2 // 营销投放
+
+	UserSubmitTypeNotSubmit = 1 // 未填写资料
+	UserSubmitTypeIncomplete = 2 // 填写过资料（未完整）
+	UserSubmitTypeComplete = 3 // 填写过资料（完整）
 )
 
 const TableNameUser = "user"

@@ -11,5 +11,6 @@ type UserInfoResp struct {
 	DeactivateTime  int    `json:"deactivate_time"`   // 预计注销时间
 	Name            string `json:"name"`              // 从第三方获得的name
 	IsSubmitProfile int    `json:"is_submit_profile"` // 是否已经上传过个人资料 1.是 2.否
+	SubmitType      int    `json:"submit_type"`       // 提交类型 1.未填写资料 2.填写过资料（未完整）3.填写过资料（完整）
 	CreateTime      int    `json:"create_time"`       // 创建时间
 }

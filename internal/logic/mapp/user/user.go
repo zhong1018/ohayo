@@ -3,6 +3,9 @@ package user
 import (
 	"context"
 
+	_const "ohayo/internal/common/consts"
+	"ohayo/internal/model"
+
 	"gorm.io/gorm"
 
 	response "ohayo/internal/response/mapp"
@@ -50,13 +53,25 @@ func (l *UserLogic) GetUserInfo(userId int) (*response.UserInfoResp, error) {
 	if err != nil {
 		return nil, err
 	}
-
+	submitType := model.UserSubmitTypeNotSubmit
+	if userInfo.IsSubmitProfile == _const.Yes {
+		userProfile, err := service.NewUserProfileService(l.ctx, l.db).GetUserProfile(userId)
+		if err != nil {
+			return nil, err
+		}
+		if len(userProfile.RequiredFields()) == 0 {
+			submitType = model.UserSubmitTypeComplete
+		} else {
+			submitType = model.UserSubmitTypeIncomplete
+		}
+	}
 	return &response.UserInfoResp{
 		UserId:          userInfo.ID,
 		Status:          userInfo.Status,
 		DeactivateTime:  userInfo.DeactivateTime,
 		Name:            userInfo.Name,
 		IsSubmitProfile: userInfo.IsSubmitProfile,
+		SubmitType:      submitType,
 		CreateTime:      userInfo.CreateTime,
 	}, nil
 }
