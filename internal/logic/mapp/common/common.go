@@ -143,3 +143,10 @@ func (l *CommonLogic) InitTagList(req request.InitTagListReq) []int {
 
 	return tagIds
 }
+
+// InitLocationAbbr
+// @Description: 初始化位置缩写
+// @since 2025-06-03 11:03:34
+func (l *CommonLogic) InitLocationAbbr() error {
+	return service.NewLocationService(l.ctx, l.db).InitLocationAbbr()
+}
