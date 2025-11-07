@@ -30,6 +30,7 @@ var ErrMsgCodeMap = map[string]int{
 	"登录信息异常,请重新登录":      ReLoginCode,
 	"请勿重复提交个人信息":        UserProfileSubmitErrorCode,
 	"此性别报名人数已达上限":       SignUpActivityGenderLimitErrorCode,
+	"报名已结束期待下次参与":       SignUpActivityGenderLimitErrorCode,
 	"有必填的资料未填写":         UserProfileHasRequiredFieldsErrorCode,
 	"活动截止报名或已结束 无法报名":   SignUpActivityNoActiveErrorCode,
 	"该活动已无法报名，去看看其他活动吧": SignUpActivityNoActiveSignUpErrorCode,
