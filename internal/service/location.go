@@ -66,8 +66,8 @@ func (s *LocationService) InitLocationAbbr() error {
 		return err
 	}
 	for _, item := range items {
-		item.Abbr = utils.ToPinyinInitials(item.Name)
-		err = s.db.Save(item).Error
+		abbr := utils.ToPinyinInitials(item.Name)
+		err = s.db.Debug().Model(&model.Location{}).Where("id = ?", item.ID).Update("abbr", abbr).Error
 		if err != nil {
 			return err
 		}
