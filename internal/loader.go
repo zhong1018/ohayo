@@ -62,6 +62,7 @@ func initRouter(ctx *cli.Context) *router.Router {
 	case `cron`:
 		r.IncludeRouter(`/`,
 			cron.ActivityRouter,
+			cron.ShellRouter,
 		)
 	case `mapp`:
 		r.Router.Use(middleware.Cors(), middleware.AppBaseMiddleware())

@@ -3,8 +3,10 @@ package service
 import (
 	"context"
 
-	"gorm.io/gorm"
 	"ohayo/internal/model"
+	"ohayo/pkg/utils"
+
+	"gorm.io/gorm"
 )
 
 type LocationService struct {
@@ -29,7 +31,7 @@ func NewLocationService(ctx context.Context, db *gorm.DB) *LocationService {
 // @since 2025-06-03 11:03:34
 func (s *LocationService) GetLocationByParentID(parentID int) ([]*model.Location, error) {
 	var locations []*model.Location
-	err := s.db.Where("parent_id = ?", parentID).Order("sort desc").Find(&locations).Error
+	err := s.db.Where("parent_id = ?", parentID).Order("sort desc, abbr asc").Find(&locations).Error
 	if err != nil {
 		return nil, err
 	}
@@ -52,4 +54,24 @@ func (s *LocationService) GetMapByIds(ids []int) (map[int]*model.Location, error
 		locationMap[location.ID] = location
 	}
 	return locationMap, nil
+}
+
+// InitLocationAbbr
+// @Description: 初始化位置缩写
+// @since 2025-06-03 11:03:34
+func (s *LocationService) InitLocationAbbr() error {
+	var items []*model.Location
+	err := s.db.Find(&items).Error
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		item.Abbr = utils.ToPinyinInitials(item.Name)
+		err = s.db.Save(item).Error
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
