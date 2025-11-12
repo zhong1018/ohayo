@@ -13,8 +13,9 @@ import (
 	"ohayo/internal/model"
 	request "ohayo/internal/request"
 	requestMapp "ohayo/internal/request/mapp"
-	responseMapp "ohayo/internal/response/mapp"
 	responseCron "ohayo/internal/response/cron"
+	responseMapp "ohayo/internal/response/mapp"
+
 	"github.com/google/uuid"
 	"github.com/gookit/config/v2"
 	"gorm.io/gorm"
@@ -95,7 +96,7 @@ func (s *ActivityService) Detail(activityId int) (*model.Activity, error) {
 func (s *ActivityService) GetOrCreateUserSign(userId, activityId int) (*model.UserSignUp, bool, error) {
 	var userSignUp model.UserSignUp
 	var isNew bool
-	if err := s.db.Preload("User").Preload("Activity").Where(
+	if err := s.db.Preload("User").Preload("UserProfile").Preload("Activity").Where(
 		"user_id = ? AND activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			// 不存在，创建新记录
@@ -107,7 +108,7 @@ func (s *ActivityService) GetOrCreateUserSign(userId, activityId int) (*model.Us
 			if err = s.db.Create(&userSignUp).Error; err != nil {
 				return &userSignUp, isNew, err
 			}
-			if err = s.db.Preload("User").Preload("Activity").Where(
+			if err = s.db.Preload("User").Preload("UserProfile").Preload("Activity").Where(
 				"user_id = ? AND activity_id = ?", userId, activityId).First(&userSignUp).Error; err != nil {
 				return &userSignUp, isNew, err
 			}
@@ -168,7 +169,7 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 		return errors.New("该活动已无法报名，去看看其他活动吧")
 	}
 
-	switch userSignUp.User.Gender {
+	switch userSignUp.UserProfile.Gender {
 	case model.UserProfileGenderMale:
 		if userSignUp.Activity.ManSignUpCount >= userSignUp.Activity.ManSignUpLimit {
 			return errors.New("报名已结束期待下次参与")
@@ -217,7 +218,7 @@ func (s *ActivityService) SignUpAfterPay(activityId int, userId int) error {
 	if userSignUp.User.IsFake == _const.Yes {
 		return errors.New("虚拟用户无法报名")
 	}
-	if userSignUp.User.Gender == model.UserProfileGenderMale {
+	if userSignUp.UserProfile.Gender == model.UserProfileGenderMale {
 		if userSignUp.Activity.ManSignUpCount+1 > userSignUp.Activity.ManSignUpLimit {
 			return errors.New("此性别报名人数已达上限")
 		}
@@ -228,14 +229,14 @@ func (s *ActivityService) SignUpAfterPay(activityId int, userId int) error {
 	}
 
 	if userSignUp.Activity.ManSignUpCount+userSignUp.Activity.WomanSignUpCount+1 >= userSignUp.Activity.ManSignUpFakeCount+userSignUp.Activity.WomanSignUpCount {
-		err = s.DeleteFakerUserSignUp(userSignUp.ActivityID, userSignUp.User.Gender)
+		err = s.DeleteFakerUserSignUp(userSignUp.ActivityID, userSignUp.UserProfile.Gender)
 		if err != nil {
 			return err
 		}
 	}
 
 	// 增加报名人数
-	if err := s.AddSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
+	if err := s.AddSignUpNumWithGender(userSignUp.ActivityID, 1, userSignUp.UserProfile.Gender); err != nil {
 		return err
 	}
 	// 更新报名状态
@@ -421,7 +422,7 @@ func (s *ActivityService) SignUpActivityFake(req requestMapp.SignUpActivityReq) 
 		return errors.New("非虚拟用户无法报名")
 	}
 
-	if userSignUp.User.Gender == model.UserProfileGenderMale {
+	if userSignUp.UserProfile.Gender == model.UserProfileGenderMale {
 		if userSignUp.Activity.ManSignUpCount+userSignUp.Activity.ManSignUpFakeCount+1 > userSignUp.Activity.ManSignUpLimit {
 			return errors.New("此性别报名人数已达上限")
 		}
@@ -438,7 +439,7 @@ func (s *ActivityService) SignUpActivityFake(req requestMapp.SignUpActivityReq) 
 	}
 
 	// 增加报名人数
-	if err := s.AddSignUpFakeNumWithGender(userSignUp.ActivityID, 1, userSignUp.User.Gender); err != nil {
+	if err := s.AddSignUpFakeNumWithGender(userSignUp.ActivityID, 1, userSignUp.UserProfile.Gender); err != nil {
 		return err
 	}
 	// 更新报名状态
@@ -463,7 +464,7 @@ func (s *ActivityService) GetPrepayID(userSignUp *model.UserSignUp) (string, err
 			return "", err
 		}
 		var price float64
-		if userSignUp.User.Gender == model.UserProfileGenderMale {
+		if userSignUp.UserProfile.Gender == model.UserProfileGenderMale {
 			price = userSignUp.Activity.ManPrice
 		} else {
 			price = userSignUp.Activity.WomanPrice
@@ -616,7 +617,7 @@ func (s *ActivityService) SetActivitySignInEnd(activityId int) error {
 	}
 	// 清零fake报名人数
 	if err := s.db.Model(&model.Activity{}).Where("id = ?", activityId).Updates(map[string]interface{}{
-		"man_sign_up_fake_count":  0,
+		"man_sign_up_fake_count":   0,
 		"woman_sign_up_fake_count": 0,
 	}).Error; err != nil {
 		return err
