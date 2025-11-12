@@ -9,6 +9,21 @@ PROJECT_NAME := ohayo
 #ldflags="-X main.bulidTime=`date +%Y-%m-%d,%H:%M:%S` -X main.gitCommitID=`git rev-parse HEAD`"
 ldflags="-X main.bulidTime=`date +%Y-%m-%d,%H:%M:%S`"
 
+# 默认目标
+.DEFAULT_GOAL := help
+
+# 帮助信息
+help:
+	@echo "📚 Available commands:"
+	@echo ""
+	@echo "  make build           - 构建项目 (Linux AMD64)"
+	@echo "  make clean           - 清理构建文件"
+	@echo "  make test            - 运行测试"
+	@echo "  make deploy-init     - 初始化部署环境 (安装 pv, rsync 等)"
+	@echo "  make deploy-test     - 部署到测试环境"
+	@echo "  make deploy-release  - 部署到生产环境 (需要确认)"
+	@echo ""
+
 # 构建项目
 build:
 	#GO111MODULE=on CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GOBUILD) -ldflags ${ldflags} -o ${BIN_DIR}/$(BINARY_NAME) main.go
@@ -21,4 +36,42 @@ clean:
 test:
 	${GOCMD} test ./...
 
-.PHONY: build test clean
+# 初始化部署环境（安装必需的工具）
+deploy-init:
+	@echo "🔧 Initializing deployment environment..."
+	@echo "\n📦 Checking Homebrew..."
+	@command -v brew >/dev/null 2>&1 || { echo "❌ Homebrew not found. Installing..."; /bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }
+	@echo "✅ Homebrew is ready"
+	@echo "\n📦 Checking pv (Pipe Viewer)..."
+	@command -v pv >/dev/null 2>&1 || { echo "Installing pv..."; brew install pv; }
+	@echo "✅ pv is ready"
+	@echo "\n📦 Checking rsync..."
+	@command -v rsync >/dev/null 2>&1 || { echo "Installing rsync..."; brew install rsync; }
+	@echo "✅ rsync is ready"
+	@echo "\n✅ All deployment dependencies are installed!"
+	@echo "\n📝 Installed tools:"
+	@echo "  - pv:    $$(pv --version 2>&1 | head -n1)"
+	@echo "  - rsync: $$(rsync --version 2>&1 | head -n1)"
+	@echo "  - go:    $$(go version)"
+	@echo "\n🎉 You can now run 'make deploy-test' or 'make deploy-release'"
+
+deploy-test:
+	@echo "🚀 Building Test..."
+	make build
+	@echo "\n📤 Uploading with progress bar..."
+	@pv cmd/$(BINARY_NAME) | /usr/bin/ssh OhayoTest "cat > /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp && chmod +x /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp"
+	@echo "\n🔄 Replacing binary and sending SIGHUP for smooth restart..."
+	@/usr/bin/ssh OhayoTest "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
+	@echo "\n✅ Deploy and smooth restart complete!"
+
+deploy-release:
+	@echo "🚀 Building Release..."
+	@read -p "⚠️  Are you sure you want to build and deploy release? (y/N) " ans && [ "$$ans" = "y" ] || { echo "❌ Aborted."; exit 1; }
+	make build
+	@echo "\n📤 Uploading with progress bar..."
+	@pv cmd/$(BINARY_NAME) | /usr/bin/ssh OhayoRelease "cat > /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp && chmod +x /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp"
+	@echo "\n🔄 Replacing binary and sending SIGHUP for smooth restart..."
+	@/usr/bin/ssh OhayoRelease "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
+	@echo "\n✅ Deploy and smooth restart complete!"
+
+.PHONY: help build test clean deploy-init deploy-test deploy-release
