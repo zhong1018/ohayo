@@ -547,17 +547,29 @@ func (s *ActivityService) AvtivitySignUpInfo(userId int) (*responseMapp.Avtivity
 			return nil, err
 		}
 	}
+
 	var activityList []*model.Activity
 	if err := s.db.Model(&model.Activity{}).Find(&activityList).Error; err != nil {
 		return nil, err
 	}
+
+	// 获取用户报名状态
+	signUpStatusMap := NewUserSignUpService(s.ctx, s.db).GetUserSignUpedStatusMap(userId)
+
 	for _, activity := range activityList {
+		signUpStatus := model.UserNoSignUped
+		if status, ok := signUpStatusMap[activity.ID]; ok {
+			signUpStatus = status
+		}
+
 		resp.List = append(resp.List, &responseMapp.AvtivitySignUpInfoItem{
 			ID:               activity.ID,
 			ManSignUpLimit:   activity.ManSignUpLimit,
 			ManSignUpCount:   activity.ManSignTotalUpCount(),
 			WomanSignUpLimit: activity.WomanSignUpLimit,
 			WomanSignUpCount: activity.WomanSignTotalUpCount(),
+			Status:           activity.Status,
+			SignUpStatus:     signUpStatus,
 		})
 	}
 	return &resp, nil
