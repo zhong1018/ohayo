@@ -330,3 +330,16 @@ func (l *ActivityLogic) mapSignUpStatus(dbStatus int) int {
 		return 2
 	}
 }
+
+// GetActivityScanStatus
+// @Description: 获取用户扫描活动二维码的状态
+// @since 2024-11-17 18:00:00
+func (l *ActivityLogic) GetActivityScanStatus(activityId int, userId int) (int, error) {
+	sr := service.NewActivityService(l.ctx, l.db)
+	status, err := sr.GetActivityScanStatus(activityId, userId)
+	if err != nil {
+		l.AddError(err)
+		return 0, err
+	}
+	return status, nil
+}

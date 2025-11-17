@@ -1,6 +1,8 @@
 package mapp
 
 import (
+	"strconv"
+
 	cache "ohayo/internal/cache/common"
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
@@ -199,4 +201,42 @@ func ViewActivityUserProfile(ctx *gin.Context) {
 		return
 	}
 	resp.OkWithData(ctx, profile)
+}
+
+// ActivityScanNotify godoc
+// @Summary 轮询 - 活动扫码通知
+// @Description 获取用户扫描活动二维码的状态
+// @Tags 活动
+// @Accept json
+// @Produce json
+// @Param id path int true "活动ID"
+// @Success 200 {object} resp.Response{data=response.ActivityScanNotifyResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/{id}/scan/notify [post]
+// @since 2024-11-17 18:00:00
+func ActivityScanNotify(ctx *gin.Context) {
+	activityIdStr := ctx.Param("id")
+	activityId := 0
+	if activityIdStr != "" {
+		// 转换活动ID
+		if id, err := strconv.Atoi(activityIdStr); err == nil {
+			activityId = id
+		}
+	}
+
+	if activityId == 0 {
+		resp.FailWithMessage(ctx, "活动ID不能为空")
+		return
+	}
+
+	userId := request.GetUserId(ctx)
+	status, err := logic.NewActivityLogic(ctx, global.DB).GetActivityScanStatus(activityId, userId)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	resp.OkWithData(ctx, response.ActivityScanNotifyResp{
+		Status: status,
+	})
 }

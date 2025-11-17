@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
+	"time"
+
 	_const "ohayo/internal/common/consts"
+	"ohayo/internal/common/global"
 	"ohayo/pkg/utils"
 	"ohayo/pkg/wslogger"
-	"time"
 
 	"ohayo/internal/factory/payment"
 	"ohayo/internal/model"
@@ -636,4 +639,36 @@ func (s *ActivityService) SetActivitySignInEnd(activityId int) error {
 	}
 
 	return nil
+}
+
+// GetActivityScanStatus
+// @Description: 获取用户扫描活动二维码的状态
+// @since 2024-11-17 18:00:00
+func (s *ActivityService) GetActivityScanStatus(activityId int, userId int) (int, error) {
+	key := fmt.Sprintf("%sscan:activity_id:%d:user_id:%d", global.RdsPrefix, activityId, userId)
+
+	// 从 Redis 获取状态值
+	result, err := global.Rds.Get(s.ctx, key).Result()
+	if err != nil {
+		// 如果 key 不存在，返回 0
+		return 0, nil
+	}
+
+	// 将结果转换为 int
+	status := 0
+	if result != "" {
+		statusInt, err := strconv.Atoi(result)
+		if err != nil {
+			return 0, err
+		}
+
+		status = statusInt
+	}
+
+	// 删除 Redis 中的 key
+	if err := global.Rds.Del(s.ctx, key).Err(); err != nil {
+		return 0, err
+	}
+
+	return status, nil
 }

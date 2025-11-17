@@ -78,3 +78,7 @@ type MyActivityCard struct {
 	EndTime      int64  `json:"end_time"`       // 活动结束时间
 	SignUpStatus int    `json:"sign_up_status"` // 用户报名状态: 1=待付款, 2=已报名待参加, 3=已签到, 4=已参加
 }
+
+type ActivityScanNotifyResp struct {
+	Status int `json:"status"` // 扫描状态: 0:未成功, 1:已成功
+}
