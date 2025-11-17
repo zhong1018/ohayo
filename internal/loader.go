@@ -79,6 +79,7 @@ func initRouter(ctx *cli.Context) *router.Router {
 		r.IncludeRouter(`/`,
 			mapp.UserRouter,
 			mapp.ActivityRouter,
+			mapp.BannerRouter,
 			mapp.CommonRouter,
 		)
 	}

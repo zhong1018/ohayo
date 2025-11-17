@@ -23,6 +23,13 @@ help:
 	@echo "  make deploy-test        - 部署到测试环境"
 	@echo "  make deploy-release     - 部署到生产环境 (需要确认)"
 	@echo ""
+	@echo "  📖 API文档生成 (Swagger):"
+	@echo "  make swagger            - 生成所有模块的 Swagger 文档"
+	@echo "  make swagger-mapp       - 生成 mapp 模块的 Swagger 文档"
+	@echo "  make swagger-app        - 生成 app 模块的 Swagger 文档"
+	@echo "  make swagger-web        - 生成 web 模块的 Swagger 文档"
+	@echo "  make swagger-manage     - 生成 manage 模块的 Swagger 文档"
+	@echo ""
 	@echo "  🌍 翻译管理 (Traduora):"
 	@echo "  make i18n-export        - 从 Traduora 导出翻译到本地"
 	@echo "  make i18n-import        - 从本地导入翻译到 Traduora"
@@ -78,6 +85,41 @@ deploy-release:
 	@/usr/bin/ssh OhayoRelease "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
 	@echo "\n✅ Deploy and smooth restart complete!"
 
+# API文档生成 (Swagger)
+swagger:
+	@echo "📖 生成所有模块的 Swagger 文档..."
+	@sh ./docs/swagger.sh -m all
+	@echo "✅ Swagger 文档生成完成！"
+	@echo "生成的文档位置："
+	@echo "  - docs/mapp/swagger.json"
+	@echo "  - docs/app/swagger.json"
+	@echo "  - docs/web/swagger.json"
+	@echo "  - docs/manage/swagger.json"
+
+swagger-mapp:
+	@echo "📖 生成 mapp 模块的 Swagger 文档..."
+	@sh ./docs/swagger.sh -m mapp
+	@echo "✅ Swagger 文档生成完成！"
+	@echo "文档位置: docs/mapp/swagger.json"
+
+swagger-app:
+	@echo "📖 生成 app 模块的 Swagger 文档..."
+	@sh ./docs/swagger.sh -m app
+	@echo "✅ Swagger 文档生成完成！"
+	@echo "文档位置: docs/app/swagger.json"
+
+swagger-web:
+	@echo "📖 生成 web 模块的 Swagger 文档..."
+	@sh ./docs/swagger.sh -m web
+	@echo "✅ Swagger 文档生成完成！"
+	@echo "文档位置: docs/web/swagger.json"
+
+swagger-manage:
+	@echo "📖 生成 manage 模块的 Swagger 文档..."
+	@sh ./docs/swagger.sh -m manage
+	@echo "✅ Swagger 文档生成完成！"
+	@echo "文档位置: docs/manage/swagger.json"
+
 # 翻译管理
 i18n-to-local:
 	@echo "📥 从 Traduora 同步翻译到本地..."
@@ -87,4 +129,4 @@ i18n-to-remote:
 	@echo "📤 从本地同步翻译到 Traduora..."
 	@cd cmd && go run main.go traduora to-remote -e debug
 
-.PHONY: help build test clean deploy-init deploy-test deploy-release i18n-to-local i18n-to-remote
+.PHONY: help build test clean deploy-init deploy-test deploy-release swagger swagger-mapp swagger-app swagger-web swagger-manage i18n-to-local i18n-to-remote
