@@ -20,4 +20,5 @@ func UserRouter(group *gin.RouterGroup) {
 	userGroup.GET(`deactivate`, mapp.DeactivateUser)
 	userGroup.GET(`undeactivate`, mapp.UnDeactivateUser)
 	userGroup.GET(`info`, mapp.UserInfo)
+	userGroup.POST(`activity`, mapp.MyActivityList)
 }

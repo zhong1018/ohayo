@@ -31,8 +31,8 @@ help:
 	@echo "  make swagger-manage     - 生成 manage 模块的 Swagger 文档"
 	@echo ""
 	@echo "  🌍 翻译管理 (Traduora):"
-	@echo "  make i18n-export        - 从 Traduora 导出翻译到本地"
-	@echo "  make i18n-import        - 从本地导入翻译到 Traduora"
+	@echo "  make i18n-to-local        - 从 Traduora 导出翻译到本地"
+	@echo "  make i18n-to-remote        - 从本地导入翻译到 Traduora"
 	@echo ""
 
 # 构建项目

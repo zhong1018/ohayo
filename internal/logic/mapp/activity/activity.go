@@ -10,6 +10,7 @@ import (
 
 	"gorm.io/gorm"
 
+	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
 	"ohayo/internal/service"
@@ -253,4 +254,79 @@ func (l *ActivityLogic) AvtivitySignUpInfo(userId int) (*response.AvtivitySignUp
 		return nil, err
 	}
 	return resp, nil
+}
+
+// MyActivityList
+// @Description: 我的活动列表
+// @since 2024-11-17 18:00:00
+func (l *ActivityLogic) MyActivityList(userId int, req *request.MyActivityListReq) (*response.MyActivityListResp, error) {
+	// 设置默认分页参数
+	pageSize := req.Page.PageSize
+	if pageSize == 0 {
+		pageSize = 10 // 默认每页10条
+	}
+	currentPage := req.Page.CurrentPage
+	if currentPage == 0 {
+		currentPage = 1 // 默认第一页
+	}
+
+	// 从数据库分页查询用户报名的活动
+	userSignUps, total, err := service.NewUserSignUpService(l.ctx, l.db).GetUserSignUpActivitiesWithPage(
+		userId,
+		req.TabType,
+		currentPage,
+		pageSize,
+	)
+	if err != nil {
+		l.AddError(err)
+		return nil, err
+	}
+
+	// 构建活动卡片列表
+	var cards = make([]*response.MyActivityCard, 0)
+	for _, userSignUp := range userSignUps {
+		if userSignUp.Activity == nil {
+			continue
+		}
+
+		activity := userSignUp.Activity
+		signUpStatus := l.mapSignUpStatus(userSignUp.Status)
+
+		card := &response.MyActivityCard{
+			ID:           activity.ID,
+			Title:        activity.Title,
+			Location:     activity.Location,
+			BannerImg:    activity.BannerImg,
+			StartTime:    activity.StartTime,
+			EndTime:      activity.EndTime,
+			SignUpStatus: signUpStatus,
+		}
+
+		cards = append(cards, card)
+	}
+
+	// 构造响应
+	resp := &response.MyActivityListResp{
+		List: cards,
+		PageReq: requestBase.PageReq{
+			Page: &requestBase.PageFieldReq{},
+		},
+	}
+	resp.Init(currentPage, pageSize, int(total))
+
+	return resp, nil
+}
+
+// mapSignUpStatus 将数据库的报名状态映射到前端的状态
+// 数据库: 0=未报名, 1=待付款, 2=已完成(已付款), 3=已取消
+// 前端: 1=待付款, 2=已报名待参加, 3=已签到, 4=已参加
+func (l *ActivityLogic) mapSignUpStatus(dbStatus int) int {
+	switch dbStatus {
+	case model.UserSignUpStatusUncompleted: // 1 - 未完成（等待支付完成）
+		return 1 // 待付款
+	case model.UserSignUpStatusCompleted: // 2 - 已完成
+		return 2 // 已报名待参加 (默认状态，实际签到和参加需要后续字段支持)
+	default:
+		return 2
+	}
 }

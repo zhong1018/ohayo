@@ -8,6 +8,7 @@ import (
 	"ohayo/internal/model"
 	"ohayo/pkg/wslogger"
 
+	"github.com/golang-module/carbon/v2"
 	"gorm.io/gorm"
 )
 
@@ -126,4 +127,50 @@ func (s *UserSignUpService) CheckUserSignUped(activityId int, userId int, viewUs
 		}
 	}
 	return nil
+}
+
+// GetUserSignUpActivitiesWithPage 获取用户报名的活动列表（分页）
+// tabType: 1=即将举办（未结束的活动），2=往期（已结束的活动）
+func (s *UserSignUpService) GetUserSignUpActivitiesWithPage(userId int, tabType int, currentPage int, pageSize int) ([]*model.UserSignUp, int64, error) {
+
+	now := int(carbon.Now().Timestamp())
+
+	// 构建基础查询
+	query := s.db.Model(&model.UserSignUp{}).
+		Joins("LEFT JOIN activity ON user_sign_up.activity_id = activity.id").
+		Where("user_sign_up.user_id = ? AND user_sign_up.status != ?", userId, model.UserSignUpCanceled)
+
+	// 根据 tabType 添加时间筛选
+	switch tabType {
+	case 1:
+		// 即将举办：活动未结束
+		query = query.Where("activity.end_time > ?", now)
+	case 2:
+		// 往期：活动已结束
+		query = query.Where("activity.end_time <= ?", now)
+	}
+
+	// 获取总数
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// 计算 offset
+	offset := (currentPage - 1) * pageSize
+
+	// 分页查询
+	var userSignUps []*model.UserSignUp
+	err := query.
+		Preload("Activity").
+		Order("activity.start_time DESC").
+		Limit(pageSize).
+		Offset(offset).
+		Find(&userSignUps).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return userSignUps, total, nil
 }

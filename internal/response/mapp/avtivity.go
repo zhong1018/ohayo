@@ -63,3 +63,18 @@ type AvtivitySignUpInfoItem struct {
 	Status           int `json:"status"`              // 活动状态 1.进行中 2.截止报名 3.已结束
 	SignUpStatus     int `json:"sign_up_status"`      // 用户报名状态 0.未报名 1.已报名（未付款） 2.已报名（已付款）
 }
+
+type MyActivityListResp struct {
+	List []*MyActivityCard `json:"list"` // 活动列表
+	request.PageReq
+}
+
+type MyActivityCard struct {
+	ID           int    `json:"id"`             // 活动ID
+	Title        string `json:"title"`          // 活动标题
+	Location     string `json:"location"`       // 活动地点
+	BannerImg    string `json:"banner_img"`     // 活动封面图
+	StartTime    int64  `json:"start_time"`     // 活动开始时间
+	EndTime      int64  `json:"end_time"`       // 活动结束时间
+	SignUpStatus int    `json:"sign_up_status"` // 用户报名状态: 1=待付款, 2=已报名待参加, 3=已签到, 4=已参加
+}

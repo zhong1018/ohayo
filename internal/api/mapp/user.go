@@ -5,6 +5,7 @@ import (
 
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
+	logicActivity "ohayo/internal/logic/mapp/activity"
 	logicUser "ohayo/internal/logic/mapp/user"
 	logic "ohayo/internal/logic/mapp/user_profile"
 	requestBase "ohayo/internal/request"
@@ -196,4 +197,30 @@ func UserInfo(ctx *gin.Context) {
 		return
 	}
 	resp.OkWithData(ctx, userInfo)
+}
+
+// MyActivityList godoc
+// @Summary 我的活动列表
+// @Description 获取用户报名的活动列表，分为即将举办和往期两个tab
+// @Tags 用户相关接口
+// @Accept json
+// @Produce json
+// @Param data body request.MyActivityListReq true "我的活动列表请求参数"
+// @Success 200 {object} resp.Response{data=mapp.MyActivityListResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/activity [post]
+// @since 2024-11-17 18:00:00
+func MyActivityList(ctx *gin.Context) {
+	var req request.MyActivityListReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	userId := request.GetUserId(ctx)
+	activityList, err := logicActivity.NewActivityLogic(ctx, global.DB).MyActivityList(userId, &req)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, activityList)
 }
