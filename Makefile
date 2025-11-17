@@ -16,12 +16,16 @@ ldflags="-X main.bulidTime=`date +%Y-%m-%d,%H:%M:%S`"
 help:
 	@echo "📚 Available commands:"
 	@echo ""
-	@echo "  make build           - 构建项目 (Linux AMD64)"
-	@echo "  make clean           - 清理构建文件"
-	@echo "  make test            - 运行测试"
-	@echo "  make deploy-init     - 初始化部署环境 (安装 pv, rsync 等)"
-	@echo "  make deploy-test     - 部署到测试环境"
-	@echo "  make deploy-release  - 部署到生产环境 (需要确认)"
+	@echo "  make build              - 构建项目 (Linux AMD64)"
+	@echo "  make clean              - 清理构建文件"
+	@echo "  make test               - 运行测试"
+	@echo "  make deploy-init        - 初始化部署环境 (安装 pv, rsync 等)"
+	@echo "  make deploy-test        - 部署到测试环境"
+	@echo "  make deploy-release     - 部署到生产环境 (需要确认)"
+	@echo ""
+	@echo "  🌍 翻译管理 (Traduora):"
+	@echo "  make i18n-export        - 从 Traduora 导出翻译到本地"
+	@echo "  make i18n-import        - 从本地导入翻译到 Traduora"
 	@echo ""
 
 # 构建项目
@@ -74,4 +78,13 @@ deploy-release:
 	@/usr/bin/ssh OhayoRelease "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
 	@echo "\n✅ Deploy and smooth restart complete!"
 
-.PHONY: help build test clean deploy-init deploy-test deploy-release
+# 翻译管理
+i18n-to-local:
+	@echo "📥 从 Traduora 同步翻译到本地..."
+	@cd cmd && go run main.go traduora to-local -e debug
+
+i18n-to-remote:
+	@echo "📤 从本地同步翻译到 Traduora..."
+	@cd cmd && go run main.go traduora to-remote -e debug
+
+.PHONY: help build test clean deploy-init deploy-test deploy-release i18n-to-local i18n-to-remote

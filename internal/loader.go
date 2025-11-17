@@ -50,12 +50,13 @@ func initRouter(ctx *cli.Context) *router.Router {
 
 	switch ctx.String(`g`) {
 	case `manage`:
+		r.Router.Use(middleware.Cors(), middleware.ManageBaseMiddleware())
 		r.IncludeRouter(`/`,
 			manage.AuthRouter,
 		)
 
 		// 需鉴权接口
-		r.Router.Use(middleware.Cors(), middleware.AdminAuthMiddleware())
+		r.Router.Use(middleware.AdminAuthMiddleware())
 		r.IncludeRouter(`/`,
 			manage.AdminRouter,
 		)

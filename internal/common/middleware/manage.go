@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"strconv"
+
 	"ohayo/internal/cache/manage"
 	_const "ohayo/internal/common/consts"
 	"ohayo/internal/common/resp"
@@ -31,6 +33,13 @@ func ManageBaseMiddleware() gin.HandlerFunc {
 			return
 		}
 
+		// 解析多语言请求头
+		language, err := strconv.Atoi(ctx.Request.Header.Get("x-language"))
+		if err != nil {
+			// 默认使用繁体中文
+			language = _const.I18nLanguageZhTw
+		}
+
 		header := request.HeaderManager{
 			Token:     ctx.Request.Header.Get(`Authorization`),
 			UserAgent: ctx.Request.UserAgent(),
@@ -39,7 +48,7 @@ func ManageBaseMiddleware() gin.HandlerFunc {
 		}
 
 		ctx.Set(`header`, header)
-		ctx.Set(`lang`, _const.I18nLanguageZhCn)
+		ctx.Set(`lang`, language)
 		ctx.Next()
 	}
 }

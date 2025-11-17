@@ -9,13 +9,15 @@ package i18n
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sync"
 
 	"ohayo/internal/common/consts"
-	"ohayo/internal/i18n/mapp"
 
 	"github.com/urfave/cli"
+	"gopkg.in/yaml.v3"
 )
 
 // I18nMap 多语言map
@@ -24,17 +26,55 @@ var I18nMap map[int]map[string]map[string]string
 var i18nOnce sync.Once
 
 // InitI18n
-// @Description:
+// @Description: 初始化多语言，从YAML文件加载
 // @since 2022-12-02 10:47:25
 func InitI18n(ctx *cli.Context) {
 	I18nMap = map[int]map[string]map[string]string{}
 
-	if ctx.String(`g`) == "app" {
+	// mapp 和 manage 模式都需要加载多语言配置
+	if ctx.String(`g`) == "mapp" || ctx.String(`g`) == "manage" {
 		i18nOnce.Do(func() {
-			I18nMap[consts.I18nLanguageZhTw] = mapp.InitZhTw()
-			I18nMap[consts.I18nLanguageZhCn] = mapp.InitZhCn()
+			// 从YAML文件加载多语言配置
+			I18nMap[consts.I18nLanguageZhTw] = loadYAML("internal/i18n/locales/zh_tw.yaml")
+			I18nMap[consts.I18nLanguageZhCn] = loadYAML("internal/i18n/locales/zh_cn.yaml")
+			I18nMap[consts.I18nLanguageJaJp] = loadYAML("internal/i18n/locales/ja_jp.yaml")
 		})
 	}
+}
+
+// loadYAML
+// @Description: 加载YAML配置文件
+// @param filepath YAML文件路径
+// @return map[string]map[string]string 多语言映射表
+// @since 2024-11-14
+func loadYAML(yamlPath string) map[string]map[string]string {
+	// 获取当前工作目录
+	wd, err := os.Getwd()
+	if err != nil {
+		panic(fmt.Sprintf("获取工作目录失败: %v", err))
+	}
+
+	// 如果当前在 cmd 目录下，需要向上一级
+	if filepath.Base(wd) == "cmd" {
+		wd = filepath.Dir(wd)
+	}
+
+	// 构建完整路径
+	fullPath := filepath.Join(wd, yamlPath)
+
+	// 读取文件
+	data, err := os.ReadFile(fullPath)
+	if err != nil {
+		panic(fmt.Sprintf("读取i18n文件失败 [%s]: %v", fullPath, err))
+	}
+
+	// 解析YAML
+	var result map[string]map[string]string
+	if err := yaml.Unmarshal(data, &result); err != nil {
+		panic(fmt.Sprintf("解析i18n文件失败 [%s]: %v", fullPath, err))
+	}
+
+	return result
 }
 
 // I18nConvert

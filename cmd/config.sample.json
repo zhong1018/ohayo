@@ -123,5 +123,14 @@
     "notify_helper_cfg": {
         "expire_second": 11
     },
-    "user_register_gift_coin": 2000
+    "user_register_gift_coin": 2000,
+    "traduora": {
+        "base_url": "https://traduora.yourdomain.com",
+        "project_id": "4cc0ccbb-82aa-4603-b3e1-38fe1522d699",
+        "client_id": "cb5539f2-8e3e-460e-81e4-b1383580e3c8",
+        "client_secret": "",
+        "username": "admin@ever.co",
+        "password": "",
+        "export_format": "yamlnested"
+    }
 }

@@ -45,7 +45,8 @@ func AppBaseMiddleware() gin.HandlerFunc {
 
 		language, err := strconv.Atoi(ctx.Request.Header.Get("x-language"))
 		if err != nil {
-			language = 1
+			// 默认使用繁体中文
+			language = _const.I18nLanguageZhTw
 		}
 
 		from, err := strconv.Atoi(ctx.Request.Header.Get("x-from"))
