@@ -5,9 +5,9 @@ import "gorm.io/plugin/soft_delete"
 const TableNameActivity = "activity"
 
 const (
-	ActivityStatusOpen  = 1
-	ActivityStatusClose = 2
-	ActivityStatusEnd   = 3
+	ActivityStatusOpen  = 1 // 进行中
+	ActivityStatusClose = 2 // 截止报名
+	ActivityStatusEnd   = 3 // 已结束
 )
 
 type Activity struct {

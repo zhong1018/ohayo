@@ -290,7 +290,6 @@ func (l *ActivityLogic) MyActivityList(userId int, req *request.MyActivityListRe
 		}
 
 		activity := userSignUp.Activity
-		signUpStatus := l.mapSignUpStatus(userSignUp.Status)
 
 		card := &response.MyActivityCard{
 			ID:           activity.ID,
@@ -299,7 +298,7 @@ func (l *ActivityLogic) MyActivityList(userId int, req *request.MyActivityListRe
 			BannerImg:    activity.BannerImg,
 			StartTime:    activity.StartTime,
 			EndTime:      activity.EndTime,
-			SignUpStatus: signUpStatus,
+			SignUpStatus: userSignUp.Status,
 		}
 
 		cards = append(cards, card)
@@ -315,20 +314,6 @@ func (l *ActivityLogic) MyActivityList(userId int, req *request.MyActivityListRe
 	resp.Init(currentPage, pageSize, int(total))
 
 	return resp, nil
-}
-
-// mapSignUpStatus 将数据库的报名状态映射到前端的状态
-// 数据库: 0=未报名, 1=待付款, 2=已完成(已付款), 3=已取消
-// 前端: 1=待付款, 2=已报名待参加, 3=已签到, 4=已参加
-func (l *ActivityLogic) mapSignUpStatus(dbStatus int) int {
-	switch dbStatus {
-	case model.UserSignUpStatusUncompleted: // 1 - 未完成（等待支付完成）
-		return 1 // 待付款
-	case model.UserSignUpStatusCompleted: // 2 - 已完成
-		return 2 // 已报名待参加 (默认状态，实际签到和参加需要后续字段支持)
-	default:
-		return 2
-	}
 }
 
 // GetActivityScanStatus

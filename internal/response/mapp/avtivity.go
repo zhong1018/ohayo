@@ -28,7 +28,7 @@ type ActivityItem struct {
 	WomanSignUpCount int                `json:"woman_sign_up_count"` // 已报名女生人数
 	BannerImg        string             `json:"banner_img"`          // 活动背景图片
 	Status           int                `json:"status"`              // 活动状态 1.进行中 2.截止报名 3.已结束
-	SignUpStatus     int                `json:"sign_up_status"`      // 用户报名状态 0.未报名 1.已报名（未付款） 2.已报名（已付款）
+	SignUpStatus     int                `json:"sign_up_status"`      // 用户报名状态: 0=未报名, 1=待付款, 2=已报名(已付款), 3=已签到, 4=已参加, 5=已取消
 	ManPrice         float64            `json:"man_price"`           // 男生报名费用
 	ManPriceJp       float64            `json:"man_price_jp"`        // 男生报名费用（日元）
 	WomanPrice       float64            `json:"woman_price"`         // 女生报名费用
@@ -61,7 +61,7 @@ type AvtivitySignUpInfoItem struct {
 	WomanSignUpLimit int `json:"woman_sign_up_limit"` // 已报名女生上限
 	WomanSignUpCount int `json:"woman_sign_up_count"` // 已报名女生人数
 	Status           int `json:"status"`              // 活动状态 1.进行中 2.截止报名 3.已结束
-	SignUpStatus     int `json:"sign_up_status"`      // 用户报名状态 0.未报名 1.已报名（未付款） 2.已报名（已付款）
+	SignUpStatus     int `json:"sign_up_status"`      // 用户报名状态: 0=未报名, 1=待付款, 2=已报名(已付款), 3=已签到, 4=已参加, 5=已取消
 }
 
 type MyActivityListResp struct {
@@ -76,7 +76,7 @@ type MyActivityCard struct {
 	BannerImg    string `json:"banner_img"`     // 活动封面图
 	StartTime    int64  `json:"start_time"`     // 活动开始时间
 	EndTime      int64  `json:"end_time"`       // 活动结束时间
-	SignUpStatus int    `json:"sign_up_status"` // 用户报名状态: 1=待付款, 2=已报名待参加, 3=已签到, 4=已参加
+	SignUpStatus int    `json:"sign_up_status"` // 用户报名状态: 0=未报名, 1=待付款, 2=已报名(已付款), 3=已签到, 4=已参加, 5=已取消
 }
 
 type ActivityScanNotifyResp struct {

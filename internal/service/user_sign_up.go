@@ -8,7 +8,6 @@ import (
 	"ohayo/internal/model"
 	"ohayo/pkg/wslogger"
 
-	"github.com/golang-module/carbon/v2"
 	"gorm.io/gorm"
 )
 
@@ -133,8 +132,6 @@ func (s *UserSignUpService) CheckUserSignUped(activityId int, userId int, viewUs
 // tabType: 1=即将举办（未结束的活动），2=往期（已结束的活动）
 func (s *UserSignUpService) GetUserSignUpActivitiesWithPage(userId int, tabType int, currentPage int, pageSize int) ([]*model.UserSignUp, int64, error) {
 
-	now := int(carbon.Now().Timestamp())
-
 	// 构建基础查询
 	query := s.db.Model(&model.UserSignUp{}).
 		Joins("LEFT JOIN activity ON user_sign_up.activity_id = activity.id").
@@ -144,10 +141,10 @@ func (s *UserSignUpService) GetUserSignUpActivitiesWithPage(userId int, tabType 
 	switch tabType {
 	case 1:
 		// 即将举办：活动未结束
-		query = query.Where("activity.end_time > ?", now)
+		query = query.Where("activity.status in ?", []int{model.ActivityStatusOpen, model.ActivityStatusClose})
 	case 2:
 		// 往期：活动已结束
-		query = query.Where("activity.end_time <= ?", now)
+		query = query.Where("activity.status = ?", model.ActivityStatusEnd)
 	}
 
 	// 获取总数
