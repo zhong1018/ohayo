@@ -132,7 +132,7 @@ func (s *UserSignUpService) CheckUserSignUped(activityId int, userId int, viewUs
 // tabType: 1=即将举办（未结束的活动），2=往期（已结束的活动）
 func (s *UserSignUpService) GetUserSignUpActivitiesWithPage(userId int, tabType int, currentPage int, pageSize int) ([]*model.UserSignUp, int64, error) {
 
-	// 构建基础查询
+	// 构建基础查询，排除已取消的报名，但包含已过期的报名
 	query := s.db.Model(&model.UserSignUp{}).
 		Joins("LEFT JOIN activity ON user_sign_up.activity_id = activity.id").
 		Where("user_sign_up.user_id = ? AND user_sign_up.status != ?", userId, model.UserSignUpCanceled)
