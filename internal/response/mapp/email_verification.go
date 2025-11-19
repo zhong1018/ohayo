@@ -2,8 +2,9 @@ package mapp
 
 // SendVerifyCodeResp 发送验证码响应
 type SendVerifyCodeResp struct {
-	Message string `json:"message"` // 提示信息
-	Email   string `json:"email"`   // 邮箱地址
+	Message   string `json:"message"`             // 提示信息
+	Email     string `json:"email,omitempty"`     // 邮箱地址
+	ThirdUID  string `json:"third_uid,omitempty"` // 第三方UID（微信等）
 }
 
 // VerifyCodeResp 验证验证码响应
