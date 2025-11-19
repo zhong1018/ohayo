@@ -34,6 +34,7 @@ func getCommands() []cli.Command {
 		command.DefaultApiCommand(),
 		command.GenCommand(),
 		command.TraduoraCommand(),
+		command.TranslateCommand(),
 	)
 
 	return commandList

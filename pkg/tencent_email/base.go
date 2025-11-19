@@ -14,10 +14,11 @@ import (
 type EmailClient struct {
 	client      *ses.Client
 	senderEmail string
+	senderName  string
 }
 
 // NewEmailClient 创建邮件客户端
-func NewEmailClient(secretID, secretKey, senderEmail string) (*EmailClient, error) {
+func NewEmailClient(secretID, secretKey, senderEmail, senderName string) (*EmailClient, error) {
 	credential := common.NewCredential(secretID, secretKey)
 	cpf := profile.NewClientProfile()
 	cpf.HttpProfile.Endpoint = "ses.tencentcloudapi.com"
@@ -30,6 +31,7 @@ func NewEmailClient(secretID, secretKey, senderEmail string) (*EmailClient, erro
 	return &EmailClient{
 		client:      client,
 		senderEmail: senderEmail,
+		senderName:  senderName,
 	}, nil
 }
 
@@ -43,9 +45,10 @@ type EmailTemplate struct {
 
 // SendEmail 发送邮件
 func (ec *EmailClient) SendEmail(ctx context.Context, template EmailTemplate) error {
+
 	request := ses.NewSendEmailRequest()
 	request.Subject = common.StringPtr(template.Subject)
-	request.FromEmailAddress = common.StringPtr(ec.senderEmail)
+	request.FromEmailAddress = common.StringPtr(fmt.Sprintf("%s <%s>", ec.senderName, ec.senderEmail))
 	request.Destination = common.StringPtrs(template.Recipients)
 	request.Template = &ses.Template{
 		TemplateID:   common.Uint64Ptr(uint64(template.TemplateID)),

@@ -49,7 +49,12 @@ require (
 	gorm.io/plugin/soft_delete v1.2.1
 )
 
-require gorm.io/plugin/dbresolver v1.6.2 // indirect
+require (
+	github.com/bregydoc/gtranslate v0.0.0-20200913051839-1bd07f6c1fc5 // indirect
+	github.com/robertkrimen/otto v0.5.1 // indirect
+	gopkg.in/sourcemap.v1 v1.0.5 // indirect
+	gorm.io/plugin/dbresolver v1.6.2 // indirect
+)
 
 require (
 	cel.dev/expr v0.24.0 // indirect

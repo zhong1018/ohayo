@@ -12,6 +12,7 @@ const (
 type JobConfig struct {
 	ID         int                   `gorm:"column:id;type:int;primaryKey;autoIncrement:true" json:"id"`             // 主键ID
 	Name       string                `gorm:"column:name;type:varchar(100);not null;default ''" json:"name"`          // 职业名称
+	NameJp     string                `gorm:"column:name_jp;type:varchar(100);not null;default ''" json:"name_jp"`    // 职业名称（日语）
 	Icon       string                `gorm:"column:icon;type:varchar(255);not null;default ''" json:"icon"`          // 图标
 	Sort       int                   `gorm:"column:sort;type:tinyint;not null;default 0" json:"sort"`                // 排序
 	CreateTime int                   `gorm:"column:create_time;type:int;not null;default 0;autoCreateTime" json:"-"` // 创建时间

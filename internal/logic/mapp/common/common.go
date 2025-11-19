@@ -6,6 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"ohayo/internal/common/consts"
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
@@ -72,6 +73,15 @@ func (l *CommonLogic) GetLocationInfo(parentID int) *response.LocationInfoResp {
 // @return *response.TagConfigResp
 // @since 2025-06-03 11:03:34
 func (l *CommonLogic) GetTagList() *response.TagConfigResp {
+	return l.GetTagListByLanguage(0)
+}
+
+// GetTagListByLanguage
+// @Description: 获取标签列表（根据语言返回对应的字段）
+// @param language
+// @return *response.TagConfigResp
+// @since 2025-11-19
+func (l *CommonLogic) GetTagListByLanguage(language int) *response.TagConfigResp {
 	tagConfigs, err := service.NewProfileTagService(l.ctx, l.db).GetTagByTypes([]int{
 		model.ProfileTagTypeExperience, model.ProfileTagTypeInterest, model.ProfileTagTypeLoveExpectation, model.ProfileTagTypeLifeStyle})
 	if err != nil {
@@ -80,27 +90,27 @@ func (l *CommonLogic) GetTagList() *response.TagConfigResp {
 	}
 	var respTagConfig response.TagConfigResp
 	for _, tag := range tagConfigs {
+		// 根据语言处理标签标题
+		title := tag.Title
+		// 3 = 日语，使用日语标题
+		if language == consts.I18nLanguageJaJp && tag.TitleJp != "" {
+			title = tag.TitleJp
+		}
+
+		tagItem := &response.ProfileTagItem{
+			Id:    tag.ID,
+			Title: title,
+		}
+
 		switch tag.Type {
 		case model.ProfileTagTypeExperience:
-			respTagConfig.ExperienceTags = append(respTagConfig.ExperienceTags, &response.ProfileTagItem{
-				Id:    tag.ID,
-				Title: tag.Title,
-			})
+			respTagConfig.ExperienceTags = append(respTagConfig.ExperienceTags, tagItem)
 		case model.ProfileTagTypeInterest:
-			respTagConfig.InterestTags = append(respTagConfig.InterestTags, &response.ProfileTagItem{
-				Id:    tag.ID,
-				Title: tag.Title,
-			})
+			respTagConfig.InterestTags = append(respTagConfig.InterestTags, tagItem)
 		case model.ProfileTagTypeLoveExpectation:
-			respTagConfig.LoveExpectationTags = append(respTagConfig.LoveExpectationTags, &response.ProfileTagItem{
-				Id:    tag.ID,
-				Title: tag.Title,
-			})
+			respTagConfig.LoveExpectationTags = append(respTagConfig.LoveExpectationTags, tagItem)
 		case model.ProfileTagTypeLifeStyle:
-			respTagConfig.LifeStyleTags = append(respTagConfig.LifeStyleTags, &response.ProfileTagItem{
-				Id:    tag.ID,
-				Title: tag.Title,
-			})
+			respTagConfig.LifeStyleTags = append(respTagConfig.LifeStyleTags, tagItem)
 		}
 	}
 	return &respTagConfig

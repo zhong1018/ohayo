@@ -31,8 +31,13 @@ help:
 	@echo "  make swagger-manage     - 生成 manage 模块的 Swagger 文档"
 	@echo ""
 	@echo "  🌍 翻译管理 (Traduora):"
-	@echo "  make i18n-to-local        - 从 Traduora 导出翻译到本地"
+	@echo "  make i18n-to-local         - 从 Traduora 导出翻译到本地"
 	@echo "  make i18n-to-remote        - 从本地导入翻译到 Traduora"
+	@echo ""
+	@echo "  🌐 数据翻译 (Google Translate):"
+	@echo "  make translate-job-config  - 翻译职业配置到日语"
+	@echo "  make translate-profile-tag - 翻译个人资料标签到日语"
+	@echo "  make translate-all         - 翻译所有数据到日语"
 	@echo ""
 
 # 构建项目
@@ -137,4 +142,17 @@ i18n-to-remote:
 	@echo "📤 从本地同步翻译到 Traduora..."
 	@cd cmd && go run main.go traduora to-remote -e debug
 
-.PHONY: help build test clean deploy-init deploy-test deploy-release swagger swagger-mapp swagger-app swagger-web swagger-manage i18n-to-local i18n-to-remote
+# 数据翻译
+translate-job-config:
+	@echo "🌍 翻译职业配置到日语..."
+	@cd cmd && go run main.go translate job_config -e debug
+
+translate-profile-tag:
+	@echo "🌍 翻译个人资料标签到日语..."
+	@cd cmd && go run main.go translate profile_tag -e debug
+
+translate-all:
+	@echo "🌍 翻译所有数据到日语..."
+	@cd cmd && go run main.go translate all -e debug
+
+.PHONY: help build test clean deploy-init deploy-test deploy-release swagger swagger-mapp swagger-app swagger-web swagger-manage i18n-to-local i18n-to-remote translate-job-config translate-profile-tag translate-all

@@ -96,6 +96,7 @@ func initEmailClient() {
 	secretID := gookitConf.String(`tencent_email.secret_id`)
 	secretKey := gookitConf.String(`tencent_email.secret_key`)
 	senderEmail := gookitConf.String(`tencent_email.sender_email`)
+	senderName := gookitConf.String(`tencent_email.sender_name`)
 
 	// 检查必要的配置
 	if secretID == "" || secretKey == "" || senderEmail == "" {
@@ -103,7 +104,7 @@ func initEmailClient() {
 		return
 	}
 
-	global.EmailClient, err = tencent_email.NewEmailClient(secretID, secretKey, senderEmail)
+	global.EmailClient, err = tencent_email.NewEmailClient(secretID, secretKey, senderEmail, senderName)
 	if err != nil {
 		wslogger.Errorf("初始化邮件客户端失败: %v", err)
 		panic(err)

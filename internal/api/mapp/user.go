@@ -107,21 +107,26 @@ func UpdateUserProfile(ctx *gin.Context) {
 
 // GetAllJobConfig godoc
 // @Summary 获取所有职业配置
-// @Description 获取所有职业配置
+// @Description 获取所有职业配置（根据x-language请求头返回对应语言的名称）
 // @Tags 用户相关接口
 // @Accept json
 // @Produce json
-// @Success 200 {object} resp.Response{data=[]model.JobConfig} "成功"
+// @Success 200 {object} resp.Response{data=[]response.JobConfigResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /user/job_config [get]
 // @since 2024-09-12 18:44:28
 func GetAllJobConfig(ctx *gin.Context) {
+	// 获取请求头中的语言信息
+	headerReq, _ := ctx.Value("header").(request.HeaderManager)
+	language := headerReq.Language
+
 	logic := logic.NewUserProfileLogic(ctx, global.DB)
-	list, err := logic.GetAllJobConfig()
+	list, err := logic.GetAllJobConfigByLanguage(language)
 	if err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return
 	}
+
 	resp.OkWithData(ctx, list)
 }
 

@@ -137,6 +137,7 @@
         "secret_id": "your_secret_id",
         "secret_key": "your_secret_key",
         "sender_email": "noreply@example.com",
+        "sender_name": "no-reply",
         "cn": {
             "login_template_id": 123456,
             "bind_template_id": 123457,

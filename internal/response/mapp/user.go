@@ -1,5 +1,12 @@
 package mapp
 
+type JobConfigResp struct {
+	ID    int    `json:"id"`    // 主键ID
+	Name  string `json:"name"`  // 职业名称
+	Icon  string `json:"icon"`  // 图标
+	Sort  int    `json:"sort"`  // 排序
+}
+
 type LoginResp struct {
 	UserId          int    `json:"user_id"`           // 用户id
 	Token           string `json:"token"`             // 用户token

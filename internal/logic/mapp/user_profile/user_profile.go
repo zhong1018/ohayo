@@ -7,6 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"ohayo/internal/common/consts"
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
@@ -36,7 +37,7 @@ func NewUserProfileLogic(ctx context.Context, db *gorm.DB) *UserProfileLogic {
 // @Description: 提交个人信息
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) error {
-	if len(req.ExperienceTags) + len(req.InterestTags) + len(req.LoveExpectationTags) + len(req.LifeStyleTags) > 10 {
+	if len(req.ExperienceTags)+len(req.InterestTags)+len(req.LoveExpectationTags)+len(req.LifeStyleTags) > 10 {
 		return errors.New("标签数量不能大于10个")
 	}
 	profileId, err := service.NewUserProfileService(l.ctx, l.db).SubmitUserProfile(req)
@@ -63,7 +64,7 @@ func (l *UserProfileLogic) SubmitUserProfile(req *request.SubmitProfileReq) erro
 // @Description: 更新用户个人信息
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) UpdateUserProfile(req *request.UpdateProfileReq) error {
-	if len(req.ExperienceTags) + len(req.InterestTags) + len(req.LoveExpectationTags) + len(req.LifeStyleTags) > 10 {
+	if len(req.ExperienceTags)+len(req.InterestTags)+len(req.LoveExpectationTags)+len(req.LifeStyleTags) > 10 {
 		return errors.New("标签数量不能大于10个")
 	}
 	profileId, err := service.NewUserProfileService(l.ctx, l.db).UpdateUserProfile(req)
@@ -177,22 +178,22 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		switch tag.Type {
 		case model.ProfileTagTypeExperience:
 			experienceTags = append(experienceTags, &response.ProfileTagItem{
-				Id:   tag.ID,
+				Id:    tag.ID,
 				Title: tag.Title,
 			})
 		case model.ProfileTagTypeInterest:
 			interestTags = append(interestTags, &response.ProfileTagItem{
-				Id:   tag.ID,
+				Id:    tag.ID,
 				Title: tag.Title,
 			})
 		case model.ProfileTagTypeLoveExpectation:
 			loveExpectationTags = append(loveExpectationTags, &response.ProfileTagItem{
-				Id:   tag.ID,
+				Id:    tag.ID,
 				Title: tag.Title,
 			})
 		case model.ProfileTagTypeLifeStyle:
 			lifeStyleTags = append(lifeStyleTags, &response.ProfileTagItem{
-				Id:   tag.ID,
+				Id:    tag.ID,
 				Title: tag.Title,
 			})
 		}
@@ -216,7 +217,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		Birth:                   profile.Birth,
 		IncomeType:              profile.IncomeType,
 		IncomeDisplay:           profile.IncomeDisplay,
-		IsStable:                profile.IsStable,            // 是否有永住 1.是 2.否
+		IsStable:                profile.IsStable, // 是否有永住 1.是 2.否
 		Email:                   profile.Email,
 		Images:                  images,
 		Intro:                   profile.Intro,
@@ -234,7 +235,7 @@ func (l *UserProfileLogic) GetUserProfile(userId int) (*response.UserProfileResp
 		InterestTags:            interestTags,                // 兴趣标签
 		LoveExpectationTags:     loveExpectationTags,         // 恋爱期待标签
 		LifeStyleTags:           lifeStyleTags,               // 生活方式标签
-		RequiredFields:          profile.RequiredFields(),      // 必填字段为空的字段列表
+		RequiredFields:          profile.RequiredFields(),    // 必填字段为空的字段列表
 	}, nil
 }
 
@@ -255,6 +256,34 @@ func (l *UserProfileLogic) ViewSignUpUserProfile(req request.ViewActivityProfile
 // @since 2024-09-12 18:44:28
 func (l *UserProfileLogic) GetAllJobConfig() ([]*model.JobConfig, error) {
 	return service.NewJobConfigService(l.ctx, l.db).GetAllOrderBySort()
+}
+
+// GetAllJobConfigByLanguage
+// @Description: 获取所有职业配置（根据语言返回对应的字段）
+// @since 2025-11-19
+func (l *UserProfileLogic) GetAllJobConfigByLanguage(language int) ([]*response.JobConfigResp, error) {
+	list, err := service.NewJobConfigService(l.ctx, l.db).GetAllOrderBySort()
+	if err != nil {
+		return nil, err
+	}
+
+	var respList []*response.JobConfigResp
+	for _, jc := range list {
+		name := jc.Name
+		// 3 = 日语，使用日语名称
+		if language == consts.I18nLanguageJaJp && jc.NameJp != "" {
+			name = jc.NameJp
+		}
+
+		respList = append(respList, &response.JobConfigResp{
+			ID:   jc.ID,
+			Name: name,
+			Icon: jc.Icon,
+			Sort: jc.Sort,
+		})
+	}
+
+	return respList, nil
 }
 
 // NewFakeUser

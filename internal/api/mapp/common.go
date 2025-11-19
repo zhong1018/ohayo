@@ -95,7 +95,7 @@ func GetLocationInfo(ctx *gin.Context) {
 
 // GetTagList
 // @Summary 获取标签列表
-// @Description 获取标签列表
+// @Description 获取标签列表（根据x-language请求头返回对应语言的标题，如果未设置则返回默认语言）
 // @Tags 配置-无需鉴权
 // @Accept json
 // @Produce json
@@ -104,8 +104,12 @@ func GetLocationInfo(ctx *gin.Context) {
 // @Router /config/tag_list [get]
 // @since 2025-06-03 11:03:34
 func GetTagList(ctx *gin.Context) {
+	// 获取请求头中的语言信息
+	headerReq, _ := ctx.Value("header").(request.HeaderManager)
+	language := headerReq.Language
+
 	logic := logic.NewCommonLogic(ctx, global.DB)
-	res := logic.GetTagList()
+	res := logic.GetTagListByLanguage(language)
 	if logic.HasError() {
 		resp.FailWithMessage(ctx, logic.Error.Error())
 		return
