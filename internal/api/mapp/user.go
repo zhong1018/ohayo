@@ -111,7 +111,7 @@ func UpdateUserProfile(ctx *gin.Context) {
 // @Tags 用户相关接口
 // @Accept json
 // @Produce json
-// @Success 200 {object} resp.Response{data=[]response.JobConfigResp} "成功"
+// @Success 200 {object} resp.Response{data=[]mapp.JobConfigResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /user/job_config [get]
 // @since 2024-09-12 18:44:28
