@@ -10,7 +10,7 @@ const (
 	I18nKeyReg  = `reg`  // 正则 正则表达式:fmt.Sprintf()
 
 	// 多语言语种
-	I18nLanguageZhTw = 1 // 繁体中文
-	I18nLanguageZhCn = 2 // 简体中文
+	I18nLanguageZhCn = 1 // 简体中文
+	I18nLanguageZhTw = 2 // 繁体中文
 	I18nLanguageJaJp = 3 // 日文
 )

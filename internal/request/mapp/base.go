@@ -22,7 +22,7 @@ type HeaderManager struct {
 	UserAgent  string `json:"user-agent"`
 	Time       int    `json:"time"`
 	DeviceUDID string `json:"x-deviceuuid"` // 设备唯一标识
-	Language   int    `json:"x-language"`   // 设备语言 默认繁体 1繁体中文 2简体中文 3日文
+	Language   int    `json:"x-language"`   // 设备语言 默认简体中文 1简体中文 2繁体中文 3日文
 	ClientType int    `json:"client_type"`  // 客户端类型
 }
 
@@ -66,7 +66,7 @@ func GetUserInfo(ctx *gin.Context) *model.User {
 func GetLanguage(ctx *gin.Context) int {
 	lang := ctx.GetInt(`lang`)
 	if lang == 0 {
-		lang = consts.I18nLanguageZhTw
+		lang = consts.I18nLanguageZhCn
 	}
 
 	return lang

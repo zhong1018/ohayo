@@ -35,9 +35,11 @@ func InitI18n(ctx *cli.Context) {
 	if ctx.String(`g`) == "mapp" || ctx.String(`g`) == "manage" {
 		i18nOnce.Do(func() {
 			// 从YAML文件加载多语言配置
-			I18nMap[consts.I18nLanguageZhTw] = loadYAML("internal/i18n/locales/zh_tw.yaml")
-			I18nMap[consts.I18nLanguageZhCn] = loadYAML("internal/i18n/locales/zh_cn.yaml")
-			I18nMap[consts.I18nLanguageJaJp] = loadYAML("internal/i18n/locales/ja_jp.yaml")
+			// 优先尝试加载当前目录下的 locales 目录
+			// 如果不存在，则尝试加载 internal/i18n/locales 目录（开发环境）
+			I18nMap[consts.I18nLanguageZhCn] = loadYAML("locales/zh_cn.yaml")
+			I18nMap[consts.I18nLanguageZhTw] = loadYAML("locales/zh_tw.yaml")
+			I18nMap[consts.I18nLanguageJaJp] = loadYAML("locales/ja_jp.yaml")
 		})
 	}
 }
@@ -54,9 +56,11 @@ func loadYAML(yamlPath string) map[string]map[string]string {
 		panic(fmt.Sprintf("获取工作目录失败: %v", err))
 	}
 
-	// 如果当前在 cmd 目录下，需要向上一级
+	// 如果当前在 cmd 目录下，需要向上一级（开发环境兼容）
 	if filepath.Base(wd) == "cmd" {
 		wd = filepath.Dir(wd)
+		// 开发环境下，路径需要加上 internal/i18n/
+		yamlPath = filepath.Join("internal/i18n", yamlPath)
 	}
 
 	// 构建完整路径

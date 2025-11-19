@@ -69,7 +69,12 @@ deploy-init:
 deploy-test:
 	@echo "🚀 Building Test..."
 	make build
-	@echo "\n📤 Uploading with progress bar..."
+	@echo "\n📂 Syncing i18n locales (tar -> pv -> ssh)..."
+	@# 1. 确保远程目录存在
+	@/usr/bin/ssh OhayoTest "mkdir -p /www/wwwroot/$(BINARY_NAME)/locales/"
+	@# 2. 打包 locales 目录 -> pv 显示进度 -> ssh 传输并解压 (2>/dev/null 隐藏远程 tar 警告)
+	@COPYFILE_DISABLE=1 tar czf - -C internal/i18n locales | pv | /usr/bin/ssh OhayoTest "tar xzf - -C /www/wwwroot/$(BINARY_NAME)/ 2>/dev/null"
+	@echo "\n📤 Uploading binary with progress bar..."
 	@pv cmd/$(BINARY_NAME) | /usr/bin/ssh OhayoTest "cat > /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp && chmod +x /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp"
 	@echo "\n🔄 Replacing binary and sending SIGHUP for smooth restart..."
 	@/usr/bin/ssh OhayoTest "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
@@ -79,7 +84,10 @@ deploy-release:
 	@echo "🚀 Building Release..."
 	@read -p "⚠️  Are you sure you want to build and deploy release? (y/N) " ans && [ "$$ans" = "y" ] || { echo "❌ Aborted."; exit 1; }
 	make build
-	@echo "\n📤 Uploading with progress bar..."
+	@echo "\n📂 Syncing i18n locales (tar -> pv -> ssh)..."
+	@/usr/bin/ssh OhayoRelease "mkdir -p /www/wwwroot/$(BINARY_NAME)/locales/"
+	@COPYFILE_DISABLE=1 tar czf - -C internal/i18n locales | pv | /usr/bin/ssh OhayoRelease "tar xzf - -C /www/wwwroot/$(BINARY_NAME)/ 2>/dev/null"
+	@echo "\n📤 Uploading binary with progress bar..."
 	@pv cmd/$(BINARY_NAME) | /usr/bin/ssh OhayoRelease "cat > /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp && chmod +x /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp"
 	@echo "\n🔄 Replacing binary and sending SIGHUP for smooth restart..."
 	@/usr/bin/ssh OhayoRelease "mv /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME).tmp /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && chown www:www /www/wwwroot/$(BINARY_NAME)/$(BINARY_NAME) && kill -1 \$$(cat /var/tmp/gopids/$(BINARY_NAME).pid)"
