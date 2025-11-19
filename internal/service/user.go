@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	_const "ohayo/internal/common/consts"
 	"ohayo/internal/model"
@@ -521,4 +522,45 @@ func (s *UserService) MakeUserDeactivate(userId int) error {
 	}
 
 	return nil
+}
+
+// GetOrCreateUserByEmail 根据邮箱获取或创建用户
+// countryCode: 国家代码，从header中获取 (IpCountry)
+// ip: 用户IP地址，从header中获取
+func (s *UserService) GetOrCreateUserByEmail(email, countryCode, ip string) (*model.User, error) {
+	// 先查找是否存在邮箱绑定的用户
+	var loginWay model.UserLoginWay
+	err := s.db.Where("login_type = ? AND login_name = ?", model.LoginTypeEmail, email).First(&loginWay).Error
+
+	if err == nil {
+		// 找到了邮箱绑定，查询用户
+		user, err := s.Get(&UserSearchParam{ID: loginWay.UserID})
+		if err != nil {
+			return nil, err
+		}
+		if user.ID > 0 {
+			return user, nil
+		}
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	// 邮箱未绑定，使用AddRegisterUser创建新用户（保持与原注册流程一致）
+	// registerType 设置为 LoginTypeEmail (6)
+	// NickName: 用户名默认取邮箱@符号前面的内容
+	// 生成唯一的UDID以防止与现有访客用户意外合并
+	udid := uuid.Must(uuid.NewV4()).String()
+
+	nickName := ""
+	emailParts := strings.Split(email, "@")
+	if len(emailParts) > 0 {
+		nickName = emailParts[0]
+	}
+
+	user, _, err := s.AddRegisterUser(countryCode, ip, udid, nickName, "", email, "", model.LoginTypeEmail, "")
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
 }

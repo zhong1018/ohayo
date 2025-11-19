@@ -21,4 +21,10 @@ func UserRouter(group *gin.RouterGroup) {
 	userGroup.GET(`undeactivate`, mapp.UnDeactivateUser)
 	userGroup.GET(`info`, mapp.UserInfo)
 	userGroup.POST(`activity`, mapp.MyActivityList)
+
+	// 账户相关接口（邮箱绑定/解绑）
+	accountGroup := userGroup.Group(`account`)
+	accountGroup.POST(`send_verify_code`, mapp.SendAccountVerifyCode)
+	accountGroup.POST(`verify_code`, mapp.VerifyAccountCode)
+	accountGroup.GET(`login_way`, mapp.GetLoginWays)
 }

@@ -132,5 +132,20 @@
         "username": "admin@ever.co",
         "password": "",
         "export_format": "yamlnested"
+    },
+    "tencent_email": {
+        "secret_id": "your_secret_id",
+        "secret_key": "your_secret_key",
+        "sender_email": "noreply@example.com",
+        "cn": {
+            "login_template_id": 123456,
+            "bind_template_id": 123457,
+            "unbind_template_id": 123458
+        },
+        "jp": {
+            "login_template_id": 123458,
+            "bind_template_id": 123459,
+            "unbind_template_id": 123460
+        }
     }
 }

@@ -86,6 +86,7 @@ func I18nConvert(lang int, text string) string {
 
 	translateStr := text
 	if lanMap, foundLang := I18nMap[lang]; foundLang {
+
 		// 先找到完全匹配的直接返回
 		if len(lanMap[consts.I18nKeyText]) > 0 {
 			if msgI18n, foundMsg := lanMap[consts.I18nKeyText][text]; foundMsg {

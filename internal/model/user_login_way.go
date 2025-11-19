@@ -7,9 +7,10 @@ import (
 const (
 	LoginTypeWxMiniApp = 1 // 小程序
 	LoginTypeWxWeb     = 2 // 微信服务号
-	LoginTypeLine      = 5 // line
 	LoginTypeApple     = 3 // apple
 	LoginTypeGoogle    = 4 // google
+	LoginTypeLine      = 5 // line
+	LoginTypeEmail     = 6 // email
 )
 
 const TableNameUserLoginWay = "user_login_way"

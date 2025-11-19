@@ -13,11 +13,13 @@ import (
 	"ohayo/internal/common/config"
 	"ohayo/internal/common/global"
 	"ohayo/internal/i18n"
+	"ohayo/internal/service"
 	"ohayo/pkg/env"
 	"ohayo/pkg/feishu_msg"
 	"ohayo/pkg/logger"
 	"ohayo/pkg/orm"
 	"ohayo/pkg/redis"
+	"ohayo/pkg/tencent_email"
 	"ohayo/pkg/wslogger"
 
 	"github.com/gin-gonic/gin"
@@ -88,6 +90,43 @@ func initRedis() {
 	}
 }
 
+func initEmailClient() {
+	var err error
+
+	secretID := gookitConf.String(`tencent_email.secret_id`)
+	secretKey := gookitConf.String(`tencent_email.secret_key`)
+	senderEmail := gookitConf.String(`tencent_email.sender_email`)
+
+	// 检查必要的配置
+	if secretID == "" || secretKey == "" || senderEmail == "" {
+		wslogger.Warnf("邮件服务配置不完整，邮件验证功能将被禁用")
+		return
+	}
+
+	global.EmailClient, err = tencent_email.NewEmailClient(secretID, secretKey, senderEmail)
+	if err != nil {
+		wslogger.Errorf("初始化邮件客户端失败: %v", err)
+		panic(err)
+	}
+
+	// 初始化邮件模板配置
+	templateConfig := service.EmailTemplateConfig{
+		CN: service.LanguageTemplateConfig{
+			LoginTemplateID:  gookitConf.Int64(`tencent_email.cn.login_template_id`),
+			BindTemplateID:   gookitConf.Int64(`tencent_email.cn.bind_template_id`),
+			UnbindTemplateID: gookitConf.Int64(`tencent_email.cn.unbind_template_id`),
+		},
+		JP: service.LanguageTemplateConfig{
+			LoginTemplateID:  gookitConf.Int64(`tencent_email.jp.login_template_id`),
+			BindTemplateID:   gookitConf.Int64(`tencent_email.jp.bind_template_id`),
+			UnbindTemplateID: gookitConf.Int64(`tencent_email.jp.unbind_template_id`),
+		},
+	}
+
+	service.SetEmailTemplateConfig(templateConfig)
+	wslogger.Info("邮件服务初始化成功")
+}
+
 func initialize(ctx *cli.Context) error {
 	config.LoadConfig(ctx)
 	extra.RegisterFuzzyDecoders() // json 转 struct 字符串和数字可以转化
@@ -97,6 +136,7 @@ func initialize(ctx *cli.Context) error {
 	initRedis()
 	initLogger()
 	initAwsR2Client()
+	initEmailClient()
 
 	feishu_msg.SendMsgSync(fmt.Sprintf("[%s]%s %s 服务启动成功~", ctx.Command.Name, ctx.String(`g`), ctx.Command.Usage))
 	terminal(ctx)

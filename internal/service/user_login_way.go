@@ -120,3 +120,18 @@ func (s *UserLoginWayService) LinkUserLoginWay(userId, loginType int, loginName,
 
 	return nil
 }
+
+// GetUserLoginWaysByUserId 获取用户的所有登录方式
+func (s *UserLoginWayService) GetUserLoginWaysByUserId(userId int) ([]*model.UserLoginWay, error) {
+	var results []*model.UserLoginWay
+	err := s.db.Where("user_id = ?", userId).Find(&results).Error
+	if err != nil {
+		return nil, err
+	}
+	return results, nil
+}
+
+// UnlinkUserLoginWay 解除用户登录方式绑定
+func (s *UserLoginWayService) UnlinkUserLoginWay(userId int, loginType int) error {
+	return s.db.Where("user_id = ? AND login_type = ?", userId, loginType).Delete(&model.UserLoginWay{}).Error
+}

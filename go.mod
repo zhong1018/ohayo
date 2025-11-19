@@ -32,6 +32,8 @@ require (
 	github.com/pkg/errors v0.9.1
 	github.com/rwcarlsen/goexif v0.0.0-20190401172101-9e8deecbddbd
 	github.com/shopspring/decimal v1.4.0
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.2.1
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/ses v1.1.0
 	github.com/tidwall/gjson v1.18.0
 	github.com/urfave/cli v1.22.17
 	github.com/xuri/excelize/v2 v2.9.1
@@ -44,9 +46,10 @@ require (
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/gen v0.3.27
 	gorm.io/gorm v1.31.0
-	gorm.io/plugin/dbresolver v1.6.2
 	gorm.io/plugin/soft_delete v1.2.1
 )
+
+require gorm.io/plugin/dbresolver v1.6.2 // indirect
 
 require (
 	cel.dev/expr v0.24.0 // indirect
@@ -201,7 +204,7 @@ require (
 	google.golang.org/protobuf v1.36.8 // indirect
 	gopkg.in/ini.v1 v1.62.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
+	gopkg.in/yaml.v3 v3.0.1
 	gorm.io/datatypes v1.2.4 // indirect
 	gorm.io/hints v1.1.0 // indirect
 	gotest.tools/v3 v3.5.2 // indirect
