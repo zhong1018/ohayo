@@ -13,14 +13,13 @@ import (
 func AuthRouter(group *gin.RouterGroup) {
 	authGroup := group.Group(`auth`)
 	{
-		// 普通登录
+		// 统一登录接口（支持微信、邮箱验证码等多种登录方式）
 		authGroup.POST(`login`, mapp.Login)
 
-		// 邮箱验证码登录
+		// 邮箱验证码相关
 		emailGroup := authGroup.Group(`email`)
 		{
 			emailGroup.POST(`send_login_code`, mapp.SendLoginVerifyCode)
-			emailGroup.POST(`verify_login_code`, mapp.VerifyLoginCode)
 		}
 	}
 }

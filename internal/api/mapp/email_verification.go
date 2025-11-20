@@ -44,44 +44,6 @@ func SendLoginVerifyCode(ctx *gin.Context) {
 	resp.OkWithData(ctx, respData)
 }
 
-// VerifyLoginCode godoc
-// @Summary 验证登录验证码
-// @Description 验证登录验证码，成功后返回登录Token
-// @Tags 用户认证/邮件验证
-// @Accept json
-// @Produce json
-// @Param data body request.VerifyLoginCodeReq true "验证登录验证码请求"
-// @Success 200 {object} resp.Response{data=mapp.VerifyCodeResp} "成功"
-// @Failure 400 {object} resp.Response "请求错误"
-// @Router /auth/email/verify_login_code [post]
-// @since 2025-11-18
-func VerifyLoginCode(ctx *gin.Context) {
-	req := request.VerifyLoginCodeReq{}
-	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
-		resp.FailWithMessage(ctx, err.Error())
-		return
-	}
-
-	headerReq, _ := ctx.Value("header").(request.HeaderManager)
-
-	// 开启事务
-	err := global.DB.Transaction(func(tx *gorm.DB) error {
-		emailLogic := user.NewEmailVerificationLogic(ctx, tx)
-		respData := emailLogic.VerifyLoginCode(headerReq, req)
-
-		if emailLogic.HasError() {
-			return emailLogic.Error
-		}
-
-		resp.OkWithData(ctx, respData)
-		return nil
-	})
-
-	if err != nil {
-		resp.FailWithMessage(ctx, err.Error())
-	}
-}
-
 // SendAccountVerifyCode godoc
 // @Summary 发送账户验证码（绑定/解绑）
 // @Description 发送账户验证码到邮箱（语言通过x-language请求头传入），支持邮箱绑定和解绑操作

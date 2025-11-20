@@ -19,7 +19,7 @@ import (
 
 // Login godoc
 // @Summary 用户登录
-// @Description 用户登录接口
+// @Description 支持多种登录方式：1.微信小程序 2.微信服务号 3.Apple 4.Google 5.Line 6.邮箱验证码
 // @Tags 用户认证
 // @Accept json
 // @Produce json
