@@ -32,7 +32,7 @@ func NewWeChatBindingLogic(ctx context.Context, db *gorm.DB) *WeChatBindingLogic
 // @param req 请求参数
 // @return resp 响应数据
 // @since 2025-11-19
-func (l *WeChatBindingLogic) VerifyAndBindWeChat(req request.VerifyWeChatCodeReq) (resp response.VerifyCodeResp) {
+func (l *WeChatBindingLogic) VerifyAndBindWeChat(req request.BindWeChatReq) (resp response.VerifyCodeResp) {
 	// 创建第三方用户服务
 	thirdUserSvc, err := service.NewThirdUserService(l.ctx)
 	if err != nil {
@@ -124,55 +124,13 @@ func (l *WeChatBindingLogic) VerifyAndBindWeChat(req request.VerifyWeChatCodeReq
 	return resp
 }
 
-// VerifyAndUnbindWeChat 验证并解绑微信账号
-// @Description: 通过微信授权码直接完成解绑操作（微信code为一次性使用）
+// UnbindWeChat 解绑微信账号（不需要验证码）
+// @Description: 直接解绑微信账号（用户已登录，无需微信授权码）
 // @receiver l
 // @param req 请求参数
 // @return resp 响应数据
-// @since 2025-11-19
-func (l *WeChatBindingLogic) VerifyAndUnbindWeChat(req request.VerifyWeChatCodeReq) (resp response.VerifyCodeResp) {
-	// 创建第三方用户服务
-	thirdUserSvc, err := service.NewThirdUserService(l.ctx)
-	if err != nil {
-		wslogger.Errorf("初始化第三方用户服务失败: %v", err)
-		l.SetSysError(fmt.Errorf("系统错误，请稍后重试"))
-		return resp
-	}
-
-	var thirdUid string
-
-	// 根据登录类型获取WeChat OpenID
-	switch req.LoginType {
-	case model.LoginTypeWxMiniApp:
-		// 小程序OAuth流程
-		sessionResp, err := thirdUserSvc.Code2SessionMini(req.Code)
-		if err != nil {
-			wslogger.Errorf("微信小程序Code2Session失败: %v", err)
-			l.AddError(errors.New("微信授权失败"))
-			return resp
-		}
-		thirdUid = sessionResp.OpenID
-
-	case model.LoginTypeWxWeb:
-		// 服务号OAuth流程
-		tokenResp, err := thirdUserSvc.IssetWxToken(req.Code)
-		if err != nil {
-			wslogger.Errorf("微信服务号获取Token失败: %v", err)
-			l.AddError(errors.New("微信授权失败"))
-			return resp
-		}
-		thirdUid = tokenResp.OpenID
-
-	default:
-		l.AddError(errors.New("不支持的登录类型"))
-		return resp
-	}
-
-	if thirdUid == "" {
-		l.AddError(errors.New("微信授权失败"))
-		return resp
-	}
-
+// @since 2025-11-20
+func (l *WeChatBindingLogic) UnbindWeChat(req request.UnbindAccountReq) (resp response.VerifyCodeResp) {
 	// 获取用户的所有登录方式
 	userLoginSvc := service.NewUserLoginWayService(l.ctx, l.db)
 	loginWays, err := userLoginSvc.GetUserLoginWaysByUserId(req.UserId)
@@ -182,17 +140,17 @@ func (l *WeChatBindingLogic) VerifyAndUnbindWeChat(req request.VerifyWeChatCodeR
 		return resp
 	}
 
-	// 验证该WeChat账号是否属于当前用户
-	isOwner := false
+	// 验证该登录方式是否属于当前用户
+	hasLoginWay := false
 	for _, lw := range loginWays {
-		if lw.LoginType == req.LoginType && lw.ThirdUID == thirdUid {
-			isOwner = true
+		if lw.LoginType == req.LoginType {
+			hasLoginWay = true
 			break
 		}
 	}
 
-	if !isOwner {
-		l.AddError(errors.New("该微信账号未绑定到当前账户"))
+	if !hasLoginWay {
+		l.AddError(errors.New("该登录方式未绑定"))
 		return resp
 	}
 
@@ -202,9 +160,9 @@ func (l *WeChatBindingLogic) VerifyAndUnbindWeChat(req request.VerifyWeChatCodeR
 		return resp
 	}
 
-	// 解除微信绑定
+	// 解除绑定
 	if err := userLoginSvc.UnlinkUserLoginWay(req.UserId, req.LoginType); err != nil {
-		wslogger.Errorf("解除微信绑定失败: %v", err)
+		wslogger.Errorf("解除绑定失败: %v", err)
 		l.SetSysError(errors.New("解除绑定失败，请稍后重试"))
 		return resp
 	}

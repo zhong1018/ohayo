@@ -22,20 +22,26 @@ func UserRouter(group *gin.RouterGroup) {
 	userGroup.GET(`info`, mapp.UserInfo)
 	userGroup.POST(`activity`, mapp.MyActivityList)
 
-	// 账户相关接口（邮箱绑定/解绑）
+	// 账户相关接口
 	accountGroup := userGroup.Group(`account`)
 	{
 		// 获取用户绑定的登录方式列表
 		accountGroup.GET(`login_way`, mapp.GetLoginWays)
 
-		// 邮箱绑定/解绑接口
-		accountGroup.POST(`send_verify_code`, mapp.SendAccountVerifyCode)
-		accountGroup.POST(`verify_code`, mapp.VerifyAccountCode)
+		// 统一解绑接口（邮箱/微信等）
+		accountGroup.POST(`unbind`, mapp.UnbindAccount)
 
-		// 微信绑定/解绑接口
+		// 邮箱绑定接口
+		emailGroup := accountGroup.Group(`email`)
+		{
+			emailGroup.POST(`send_bind_code`, mapp.SendBindVerifyCode)
+			emailGroup.POST(`bind`, mapp.BindEmail)
+		}
+
+		// 微信绑定接口
 		wechatGroup := accountGroup.Group(`wechat`)
 		{
-			wechatGroup.POST(`bind`, mapp.VerifyWeChatCode)
+			wechatGroup.POST(`bind`, mapp.BindWeChat)
 		}
 	}
 }

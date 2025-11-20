@@ -128,13 +128,13 @@ func (l *EmailVerificationLogic) SendBindVerifyCode(email string, language int) 
 	return resp
 }
 
-// VerifyBindCode 验证邮箱绑定验证码
+// VerifyAndBindEmail 验证邮箱绑定验证码
 // @Description: 验证邮箱绑定验证码，验证成功后绑定邮箱到用户账号
 // @receiver l
 // @param req 请求参数
 // @return resp 响应数据
 // @since 2025-11-18
-func (l *EmailVerificationLogic) VerifyBindCode(req request.VerifyAccountCodeReq) (resp response.VerifyCodeResp) {
+func (l *EmailVerificationLogic) VerifyAndBindEmail(req request.VerifyAccountCodeReq) (resp response.VerifyCodeResp) {
 	// 创建邮件验证服务
 	emailSvc := service.NewEmailVerificationService(l.ctx, l.db)
 
@@ -205,23 +205,13 @@ func (l *EmailVerificationLogic) SendUnbindVerifyCode(userId int, email string, 
 	return resp
 }
 
-// VerifyUnbindCode 验证邮箱解绑验证码
-// @Description: 验证邮箱解绑验证码，验证成功后解除邮箱绑定
+// UnbindAccount 解绑账户（不需要验证码）
+// @Description: 直接解绑指定类型的登录方式（用户已登录，无需验证码）
 // @receiver l
 // @param req 请求参数
 // @return resp 响应数据
-// @since 2025-11-18
-func (l *EmailVerificationLogic) VerifyUnbindCode(req request.VerifyAccountCodeReq) (resp response.VerifyCodeResp) {
-	// 创建邮件验证服务
-	emailSvc := service.NewEmailVerificationService(l.ctx, l.db)
-
-	// 验证验证码
-	if err := emailSvc.VerifyCodeForUnbind(req.Email, req.Code); err != nil {
-		wslogger.Errorf("验证邮箱解绑验证码失败: %v", err)
-		l.AddError(err)
-		return resp
-	}
-
+// @since 2025-11-20
+func (l *EmailVerificationLogic) UnbindAccount(req request.UnbindAccountReq) (resp response.VerifyCodeResp) {
 	// 检查用户是否至少有其他登录方式
 	userLoginSvc := service.NewUserLoginWayService(l.ctx, l.db)
 	loginWays, err := userLoginSvc.GetUserLoginWaysByUserId(req.UserId)
@@ -231,29 +221,29 @@ func (l *EmailVerificationLogic) VerifyUnbindCode(req request.VerifyAccountCodeR
 		return resp
 	}
 
-	// 验证邮箱是否属于当前用户
-	isOwner := false
+	// 验证该登录方式是否属于当前用户
+	hasLoginWay := false
 	for _, lw := range loginWays {
-		if lw.LoginType == model.LoginTypeEmail && lw.LoginName == req.Email {
-			isOwner = true
+		if lw.LoginType == req.LoginType {
+			hasLoginWay = true
 			break
 		}
 	}
 
-	if !isOwner {
-		l.AddError(errors.New("该邮箱未绑定到当前账号"))
+	if !hasLoginWay {
+		l.AddError(errors.New("该登录方式未绑定"))
 		return resp
 	}
 
-	// 检查是否只有邮箱绑定方式
+	// 检查是否至少有其他登录方式
 	if len(loginWays) <= 1 {
 		l.AddError(errors.New("至少绑定一种登录方式"))
 		return resp
 	}
 
-	// 解除邮箱绑定
-	if err := userLoginSvc.UnlinkUserLoginWay(req.UserId, model.LoginTypeEmail); err != nil {
-		wslogger.Errorf("解除邮箱绑定失败: %v", err)
+	// 解除绑定
+	if err := userLoginSvc.UnlinkUserLoginWay(req.UserId, req.LoginType); err != nil {
+		wslogger.Errorf("解除绑定失败: %v", err)
 		l.SetSysError(errors.New("解除绑定失败，请稍后重试"))
 		return resp
 	}

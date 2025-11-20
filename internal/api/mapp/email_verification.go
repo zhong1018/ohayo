@@ -9,7 +9,6 @@ import (
 	"ohayo/internal/logic/mapp/user"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
-	response "ohayo/internal/response/mapp"
 )
 
 // SendLoginVerifyCode godoc
@@ -44,19 +43,19 @@ func SendLoginVerifyCode(ctx *gin.Context) {
 	resp.OkWithData(ctx, respData)
 }
 
-// SendAccountVerifyCode godoc
-// @Summary 发送账户验证码（绑定/解绑）
-// @Description 发送账户验证码到邮箱（语言通过x-language请求头传入），支持邮箱绑定和解绑操作
+// SendBindVerifyCode godoc
+// @Summary 发送邮箱绑定验证码
+// @Description 发送邮箱绑定验证码到邮箱（语言通过x-language请求头传入）
 // @Tags 用户相关接口/第三方绑定/邮箱
 // @Accept json
 // @Produce json
-// @Param data body request.SendAccountVerifyCodeReq true "发送账户验证码请求"
+// @Param data body request.SendLoginVerifyCodeReq true "发送邮箱绑定验证码请求"
 // @Success 200 {object} resp.Response{data=mapp.SendVerifyCodeResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /user/account/send_verify_code [post]
-// @since 2025-11-19
-func SendAccountVerifyCode(ctx *gin.Context) {
-	req := request.SendAccountVerifyCodeReq{}
+// @Router /user/account/email/send_bind_code [post]
+// @since 2025-11-20
+func SendBindVerifyCode(ctx *gin.Context) {
+	req := request.SendLoginVerifyCodeReq{}
 	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return
@@ -67,18 +66,7 @@ func SendAccountVerifyCode(ctx *gin.Context) {
 
 	// 创建逻辑层
 	emailLogic := user.NewEmailVerificationLogic(ctx, global.DB)
-	var respData response.SendVerifyCodeResp
-
-	// 获取用户ID
-	userId := request.GetUserId(ctx)
-
-	// 根据操作类型分发到不同的逻辑
-	switch req.Operation {
-	case "bind":
-		respData = emailLogic.SendBindVerifyCode(req.Email, headerReq.Language)
-	case "unbind":
-		respData = emailLogic.SendUnbindVerifyCode(userId, req.Email, headerReq.Language)
-	}
+	respData := emailLogic.SendBindVerifyCode(req.Email, headerReq.Language)
 
 	if emailLogic.HasError() {
 		resp.FailWithMessage(ctx, emailLogic.Error.Error())
@@ -88,18 +76,18 @@ func SendAccountVerifyCode(ctx *gin.Context) {
 	resp.OkWithData(ctx, respData)
 }
 
-// VerifyAccountCode godoc
-// @Summary 验证账户验证码（绑定/解绑）
-// @Description 验证账户验证码，根据操作类型绑定或解绑邮箱
+// BindEmail godoc
+// @Summary 绑定邮箱
+// @Description 验证邮箱验证码并绑定邮箱到当前账户
 // @Tags 用户相关接口/第三方绑定/邮箱
 // @Accept json
 // @Produce json
-// @Param data body request.VerifyAccountCodeReq true "验证账户验证码请求"
+// @Param data body request.VerifyAccountCodeReq true "绑定邮箱请求"
 // @Success 200 {object} resp.Response{data=mapp.VerifyCodeResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
-// @Router /user/account/verify_code [post]
-// @since 2025-11-19
-func VerifyAccountCode(ctx *gin.Context) {
+// @Router /user/account/email/bind [post]
+// @since 2025-11-20
+func BindEmail(ctx *gin.Context) {
 	req := request.VerifyAccountCodeReq{}
 	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
@@ -112,15 +100,46 @@ func VerifyAccountCode(ctx *gin.Context) {
 	// 开启事务
 	err := global.DB.Transaction(func(tx *gorm.DB) error {
 		emailLogic := user.NewEmailVerificationLogic(ctx, tx)
-		var respData response.VerifyCodeResp
+		respData := emailLogic.VerifyAndBindEmail(req)
 
-		// 根据操作类型分发到不同的逻辑
-		switch req.Operation {
-		case "bind":
-			respData = emailLogic.VerifyBindCode(req)
-		case "unbind":
-			respData = emailLogic.VerifyUnbindCode(req)
+		if emailLogic.HasError() {
+			return emailLogic.Error
 		}
+
+		resp.OkWithData(ctx, respData)
+		return nil
+	})
+
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+	}
+}
+
+// UnbindAccount godoc
+// @Summary 解绑账户
+// @Description 解绑指定类型的登录方式（邮箱/微信等，用户已登录无需验证码）
+// @Tags 用户相关接口/第三方绑定
+// @Accept json
+// @Produce json
+// @Param data body request.UnbindAccountReq true "解绑账户请求"
+// @Success 200 {object} resp.Response{data=mapp.VerifyCodeResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /user/account/unbind [post]
+// @since 2025-11-20
+func UnbindAccount(ctx *gin.Context) {
+	req := request.UnbindAccountReq{}
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	// 获取用户ID并注入到请求中
+	req.UserId = request.GetUserId(ctx)
+
+	// 开启事务
+	err := global.DB.Transaction(func(tx *gorm.DB) error {
+		emailLogic := user.NewEmailVerificationLogic(ctx, tx)
+		respData := emailLogic.UnbindAccount(req)
 
 		if emailLogic.HasError() {
 			return emailLogic.Error
@@ -161,19 +180,19 @@ func GetLoginWays(ctx *gin.Context) {
 	resp.OkWithData(ctx, respData)
 }
 
-// VerifyWeChatCode godoc
-// @Summary 微信绑定/解绑
-// @Description 通过微信授权码直接完成绑定或解绑操作（微信授权码为一次性使用，无需发送验证码步骤）
+// BindWeChat godoc
+// @Summary 绑定微信
+// @Description 通过微信授权码绑定微信账号到当前用户
 // @Tags 用户相关接口/第三方绑定/微信
 // @Accept json
 // @Produce json
-// @Param data body request.VerifyWeChatCodeReq true "验证微信验证码请求"
+// @Param data body request.BindWeChatReq true "绑定微信请求"
 // @Success 200 {object} resp.Response{data=mapp.VerifyCodeResp} "成功"
 // @Failure 400 {object} resp.Response "请求错误"
 // @Router /user/account/wechat/bind [post]
-// @since 2025-11-19
-func VerifyWeChatCode(ctx *gin.Context) {
-	req := request.VerifyWeChatCodeReq{}
+// @since 2025-11-20
+func BindWeChat(ctx *gin.Context) {
+	req := request.BindWeChatReq{}
 	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
 		resp.FailWithMessage(ctx, err.Error())
 		return
@@ -185,15 +204,7 @@ func VerifyWeChatCode(ctx *gin.Context) {
 	// 开启事务
 	err := global.DB.Transaction(func(tx *gorm.DB) error {
 		wechatLogic := user.NewWeChatBindingLogic(ctx, tx)
-		var respData response.VerifyCodeResp
-
-		// 根据操作类型分发到不同的逻辑
-		switch req.Operation {
-		case "bind":
-			respData = wechatLogic.VerifyAndBindWeChat(req)
-		case "unbind":
-			respData = wechatLogic.VerifyAndUnbindWeChat(req)
-		}
+		respData := wechatLogic.VerifyAndBindWeChat(req)
 
 		if wechatLogic.HasError() {
 			return wechatLogic.Error
