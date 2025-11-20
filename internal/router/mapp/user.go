@@ -35,8 +35,7 @@ func UserRouter(group *gin.RouterGroup) {
 		// 微信绑定/解绑接口
 		wechatGroup := accountGroup.Group(`wechat`)
 		{
-			wechatGroup.POST(`send_verify_code`, mapp.SendWeChatVerifyCode)
-			wechatGroup.POST(`verify_code`, mapp.VerifyWeChatCode)
+			wechatGroup.POST(`bind`, mapp.VerifyWeChatCode)
 		}
 	}
 }
