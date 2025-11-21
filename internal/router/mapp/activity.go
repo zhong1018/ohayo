@@ -14,12 +14,12 @@ import (
 func PublicActivityRouter(group *gin.RouterGroup) {
 	activityGroup := group.Group(`activity`)
 	activityGroup.POST(`list`, mapp.ListActivity)
+	activityGroup.POST(`detail`, mapp.DetailActivity)
 }
 
 // ActivityRouter 需要认证的活动接口
 func ActivityRouter(group *gin.RouterGroup) {
 	activityGroup := group.Group(`activity`)
-	activityGroup.POST(`detail`, mapp.DetailActivity)
 	// activityGroup.POST(`sign_up`, mapp.SignUpActivity)
 	activityGroup.POST(`sign_up_offline`, mapp.SignUpActivityOffline)
 	activityGroup.GET(`sign_up_info`, mapp.AvtivitySignUpInfo)
