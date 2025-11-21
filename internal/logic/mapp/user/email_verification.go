@@ -3,18 +3,14 @@ package user
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"gorm.io/gorm"
 
-	"ohayo/internal/cache/common"
 	"ohayo/internal/model"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
 	"ohayo/internal/service"
 	"ohayo/pkg/wslogger"
-
-	"github.com/gookit/config/v2"
 )
 
 // EmailVerificationLogic 邮件验证逻辑
@@ -49,57 +45,6 @@ func (l *EmailVerificationLogic) SendLoginVerifyCode(email string, language int)
 
 	resp.Message = "验证码已发送至邮箱"
 	resp.Email = email
-
-	return resp
-}
-
-// VerifyLoginCode 验证登录验证码
-// @Description: 验证登录验证码，验证成功后返回登录Token
-// @receiver l
-// @param header 请求头
-// @param req 请求参数
-// @return resp 响应数据
-// @since 2025-11-18
-func (l *EmailVerificationLogic) VerifyLoginCode(header request.HeaderManager, req request.VerifyLoginCodeReq) (resp response.VerifyCodeResp) {
-	// 创建邮件验证服务
-	emailSvc := service.NewEmailVerificationService(l.ctx, l.db)
-
-	// 验证验证码
-	if err := emailSvc.VerifyCodeForLogin(req.Email, req.Code); err != nil {
-		wslogger.Errorf("验证登录验证码失败: %v", err)
-		l.AddError(err)
-		return resp
-	}
-
-	// 创建或获取用户
-	userSvc := service.NewUserService(l.ctx, l.db)
-	user, err := userSvc.GetOrCreateUserByEmail(req.Email, header.IpCountry, header.Ip)
-	if err != nil {
-		wslogger.Errorf("获取或创建用户失败: %v", err)
-		l.SetSysError(fmt.Errorf("系统错误，请稍后重试"))
-		return resp
-	}
-
-	// 生成Token
-	jwtSalt := config.String("token_jwt_salt.wx_mapp", "")
-	authSvc := service.NewUserAuthService(l.ctx, l.db)
-	token, err := authSvc.AuthJwtEncode(user.ID, true, jwtSalt)
-	if err != nil {
-		wslogger.Errorf("生成登录Token失败: %v", err)
-		l.SetSysError(fmt.Errorf("生成登录Token失败，请稍后重试"))
-		return resp
-	}
-
-	// 写入token缓存
-	tokenCache := common.NewUserTokenCache(l.ctx)
-	if err := tokenCache.SetToken(user.ID, common.UserTokenTypeMiniApp, token); err != nil {
-		wslogger.Errorf("写入登录Token缓存失败: %v", err)
-		l.SetSysError(errors.New("写入登录Token失败，请稍后重试"))
-		return resp
-	}
-
-	resp.Token = token
-	resp.UserId = user.ID
 
 	return resp
 }
@@ -154,53 +99,6 @@ func (l *EmailVerificationLogic) VerifyAndBindEmail(req request.VerifyAccountCod
 	}
 
 	resp.UserId = req.UserId
-
-	return resp
-}
-
-// SendUnbindVerifyCode 发送邮箱解绑验证码
-// @Description: 发送邮箱解绑验证码
-// @receiver l
-// @param userId 用户ID
-// @param email 邮箱地址
-// @param language 语言（cn/jp）
-// @return resp 响应数据
-// @since 2025-11-18
-func (l *EmailVerificationLogic) SendUnbindVerifyCode(userId int, email string, language int) (resp response.SendVerifyCodeResp) {
-	// 验证邮箱是否属于当前用户
-	userLoginSvc := service.NewUserLoginWayService(l.ctx, l.db)
-	loginWays, err := userLoginSvc.GetUserLoginWaysByUserId(userId)
-	if err != nil {
-		wslogger.Errorf("获取用户登录方式失败: %v", err)
-		l.SetSysError(errors.New("系统错误，请稍后重试"))
-		return resp
-	}
-
-	isOwner := false
-	for _, lw := range loginWays {
-		if lw.LoginType == model.LoginTypeEmail && lw.LoginName == email {
-			isOwner = true
-			break
-		}
-	}
-
-	if !isOwner {
-		l.AddError(errors.New("该邮箱未绑定到当前账号"))
-		return resp
-	}
-
-	// 创建邮件验证服务
-	emailSvc := service.NewEmailVerificationService(l.ctx, l.db)
-
-	// 发送验证码
-	if err := emailSvc.SendVerifyCodeForUnbind(email, language); err != nil {
-		wslogger.Errorf("发送邮箱解绑验证码失败: %v", err)
-		l.AddError(err)
-		return resp
-	}
-
-	resp.Message = "验证码已发送至邮箱"
-	resp.Email = email
 
 	return resp
 }

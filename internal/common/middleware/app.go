@@ -97,12 +97,16 @@ func UserAuthMiddleware() gin.HandlerFunc {
 		var jwtKey, tokenType string
 
 		switch from {
-		case model.LoginTypeWxWeb:
+		case model.LoginTypeWxWeb, model.LoginTypeEmail:
 			jwtKey = "token_jwt_salt.wx_web"
 			tokenType = cache.UserTokenTypeWxWeb
 		case model.LoginTypeWxMiniApp:
 			jwtKey = "token_jwt_salt.wx_mapp"
 			tokenType = cache.UserTokenTypeMiniApp
+		default:
+			// 默认使用 web 的token配置（兼容其他登录方式）
+			jwtKey = "token_jwt_salt.wx_web"
+			tokenType = cache.UserTokenTypeWxWeb
 		}
 
 		jwtSalt := config.String(jwtKey, "")

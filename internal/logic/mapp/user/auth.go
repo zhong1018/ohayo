@@ -71,10 +71,10 @@ func (l *AuthLogic) Login(header request.HeaderManager, loginInfo request.LoginR
 	// 生成Token
 	var jwtKey, tokenType string
 	switch loginInfo.LoginType {
-	case model.LoginTypeWxWeb:
+	case model.LoginTypeWxWeb, model.LoginTypeEmail:
 		jwtKey = "token_jwt_salt.wx_web"
 		tokenType = cache.UserTokenTypeWxWeb
-	case model.LoginTypeWxMiniApp, model.LoginTypeEmail:
+	case model.LoginTypeWxMiniApp:
 		jwtKey = "token_jwt_salt.wx_mapp"
 		tokenType = cache.UserTokenTypeMiniApp
 	}
