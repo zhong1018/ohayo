@@ -74,11 +74,12 @@ func initRouter(ctx *cli.Context) *router.Router {
 			mapp.CTestRouter,
 			mapp.ConfigRouter,
 			mapp.BackendRouter,
+			mapp.PublicActivityRouter, // 公开的活动接口（无需认证）
 		)
 		r.Router.Use(middleware.UserAuthMiddleware())
 		r.IncludeRouter(`/`,
 			mapp.UserRouter,
-			mapp.ActivityRouter,
+			mapp.ActivityRouter, // 需要认证的活动接口
 			mapp.BannerRouter,
 			mapp.CommonRouter,
 		)

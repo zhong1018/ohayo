@@ -10,9 +10,15 @@ import (
 // @Author: yu lin zhong
 // @Date: 2024/11/63 16:40
 
-func ActivityRouter(group *gin.RouterGroup) {
+// PublicActivityRouter 公开的活动接口（无需认证）
+func PublicActivityRouter(group *gin.RouterGroup) {
 	activityGroup := group.Group(`activity`)
 	activityGroup.POST(`list`, mapp.ListActivity)
+}
+
+// ActivityRouter 需要认证的活动接口
+func ActivityRouter(group *gin.RouterGroup) {
+	activityGroup := group.Group(`activity`)
 	activityGroup.POST(`detail`, mapp.DetailActivity)
 	// activityGroup.POST(`sign_up`, mapp.SignUpActivity)
 	activityGroup.POST(`sign_up_offline`, mapp.SignUpActivityOffline)
