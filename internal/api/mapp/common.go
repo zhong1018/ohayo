@@ -1,13 +1,13 @@
 package mapp
 
 import (
+	cache "ohayo/internal/cache/common"
 	"ohayo/internal/common/global"
 	"ohayo/internal/common/resp"
 	logic "ohayo/internal/logic/mapp/common"
 	requestBase "ohayo/internal/request"
 	request "ohayo/internal/request/mapp"
 	response "ohayo/internal/response/mapp"
-	cache "ohayo/internal/cache/common"
 
 	"github.com/gin-gonic/gin"
 )
@@ -43,7 +43,7 @@ func UploadPresignedUrl(ctx *gin.Context) {
 
 // GetJSSdkTicket
 // @Summary 获取JS-SDK票据
-// @Description 获取JS-SDK票据
+// @Description 获取JS-SDK票据（旧接口，前端自行生成签名）
 // @Tags 配置-无需鉴权
 // @Accept json
 // @Produce json
@@ -52,7 +52,6 @@ func UploadPresignedUrl(ctx *gin.Context) {
 // @Router /config/js_sdk_ticket [get]
 // @since 2025-06-03 11:03:34
 func GetJSSdkTicket(ctx *gin.Context) {
-
 	tokenCache := cache.NewWxTokenCache(ctx)
 
 	ticket, err := tokenCache.GetJSSdkTicket()
@@ -62,6 +61,42 @@ func GetJSSdkTicket(ctx *gin.Context) {
 	}
 
 	resp.OkWithData(ctx, ticket)
+}
+
+// GetJSSdkConfig
+// @Summary 获取JSSDK配置
+// @Description 获取微信JSSDK配置（包含appId、timestamp、nonceStr、signature）- 后端生成签名
+// @Tags 配置-无需鉴权
+// @Accept json
+// @Produce json
+// @Param data body request.GetJSSdkConfigReq true "JSSDK配置请求参数"
+// @Success 200 {object} resp.Response{data=response.GetJSSdkConfigResp} "成功"
+// @Failure 400 {object} resp.Response "失败"
+// @Router /config/jssdk_config [post]
+// @since 2024-11-24
+func GetJSSdkConfig(ctx *gin.Context) {
+	req := request.GetJSSdkConfigReq{}
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	tokenCache := cache.NewWxTokenCache(ctx)
+
+	config, err := tokenCache.GenerateJSSdkConfig(req.URL)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+
+	response := response.GetJSSdkConfigResp{
+		AppID:     config.AppID,
+		Timestamp: config.Timestamp,
+		NonceStr:  config.NonceStr,
+		Signature: config.Signature,
+	}
+
+	resp.OkWithData(ctx, response)
 }
 
 // GetLocationInfo

@@ -32,6 +32,10 @@ func (c *WxTokenCache) getWxTokenKey() string {
 	return fmt.Sprintf(`%s%s`, global.RdsPrefix, "wx:basic_stable_token")
 }
 
+func (c *WxTokenCache) getJSSdkTicketKey() string {
+	return fmt.Sprintf(`%s%s`, global.RdsPrefix, "wx:jssdk_ticket")
+}
+
 // GetBasicStableToken 获取基础稳定令牌缓存
 func (c *WxTokenCache) GetBasicStableToken() (string, error) {
 	// 从缓存中获取基础稳定令牌
@@ -68,15 +72,46 @@ func (c *WxTokenCache) SetBasicStableToken(token string, expiresIn int) error {
 	return nil
 }
 
-// GetJSSdkTicket 获取JS-SDK票据
+// GetJSSdkTicket 获取JS-SDK票据（带缓存）
 func (c *WxTokenCache) GetJSSdkTicket() (string, error) {
-	token, err := c.GetBasicStableToken()
+	// 先从缓存获取
+	ticket, err := c.rdb.Get(c.ctx, c.getJSSdkTicketKey()).Result()
 	if err != nil {
-		return "", err
+		if !errors.Is(err, redis.Nil) {
+			return "", err
+		}
 	}
-	signResp, err := c.cli.GetJSSdkTicket(token)
+
+	// 如果缓存中没有，调用接口获取
+	if ticket == "" {
+		token, err := c.GetBasicStableToken()
+		if err != nil {
+			return "", err
+		}
+
+		ticketResp, err := c.cli.GetJSSdkTicket(token)
+		if err != nil {
+			return "", err
+		}
+
+		// 设置缓存，提前20秒过期
+		err = c.rdb.Set(c.ctx, c.getJSSdkTicketKey(), ticketResp.Ticket, time.Duration(ticketResp.ExpiresIn-20)*time.Second).Err()
+		if err != nil {
+			return "", err
+		}
+
+		ticket = ticketResp.Ticket
+	}
+
+	return ticket, nil
+}
+
+// GenerateJSSdkConfig 生成JSSDK配置
+func (c *WxTokenCache) GenerateJSSdkConfig(url string) (*wechat.JSSdkConfig, error) {
+	ticket, err := c.GetJSSdkTicket()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	return signResp.Ticket, nil
+
+	return c.cli.GenerateJSSdkConfig(ticket, url)
 }

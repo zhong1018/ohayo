@@ -15,3 +15,7 @@ type InitTagListReq struct {
 	LoveExpectationTags []string `json:"love_expectation_tags"` // 恋爱标签
 	LifeStyleTags       []string `json:"life_style_tags"`       // 生活方式标签
 }
+
+type GetJSSdkConfigReq struct {
+	URL string `json:"url" validate:"required" message:"required:URL不能为空"` // 当前网页的URL，不包含#及其后面部分
+}

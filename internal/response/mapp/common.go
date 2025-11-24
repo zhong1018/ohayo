@@ -23,3 +23,9 @@ type TagConfigResp struct {
 	LifeStyleTags       []*ProfileTagItem `json:"life_style_tags"`       // 生活方式标签
 }
 
+type GetJSSdkConfigResp struct {
+	AppID     string `json:"appId"`
+	Timestamp int64  `json:"timestamp"`
+	NonceStr  string `json:"nonceStr"`
+	Signature string `json:"signature"`
+}

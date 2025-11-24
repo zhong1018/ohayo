@@ -3,7 +3,9 @@ package wechat
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha1"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +13,8 @@ import (
 	"net/http"
 	"net/url"
 	"ohayo/pkg/wslogger"
+	"sort"
+	"strings"
 	"time"
 
 	"github.com/go-resty/resty/v2"
@@ -18,9 +22,9 @@ import (
 
 const (
 	// OAuth相关URL
-	oauthURL       = "https://open.weixin.qq.com/connect/oauth2/authorize"
-	accessTokenURL = "https://api.weixin.qq.com/sns/oauth2/access_token"
-	userInfoURL    = "https://api.weixin.qq.com/sns/userinfo"
+	oauthURL            = "https://open.weixin.qq.com/connect/oauth2/authorize"
+	accessTokenURL      = "https://api.weixin.qq.com/sns/oauth2/access_token"
+	userInfoURL         = "https://api.weixin.qq.com/sns/userinfo"
 	basicStableTokenURL = "https://api.weixin.qq.com/cgi-bin/stable_token"
 	jssdkTicketURL      = "https://api.weixin.qq.com/cgi-bin/ticket/getticket"
 )
@@ -116,10 +120,10 @@ type BasicStableTokenRequest struct {
 }
 
 type BasicStableTokenResponse struct {
-	AccessToken  string `json:"access_token"`
-	ExpiresIn    int    `json:"expires_in"`
-	ErrCode      int    `json:"errcode"`
-	ErrMsg       string `json:"errmsg"`
+	AccessToken string `json:"access_token"`
+	ExpiresIn   int    `json:"expires_in"`
+	ErrCode     int    `json:"errcode"`
+	ErrMsg      string `json:"errmsg"`
 }
 
 // GetBasicStableToken 获取基础稳定令牌
@@ -154,10 +158,18 @@ func (u *IdentUser) GetBasicStableToken() (*BasicStableTokenResponse, error) {
 }
 
 type JSSdkTicketResponse struct {
-	Ticket     string `json:"ticket"`
-	ExpiresIn  int    `json:"expires_in"`
-	ErrCode    int    `json:"errcode"`
-	ErrMsg     string `json:"errmsg"`
+	Ticket    string `json:"ticket"`
+	ExpiresIn int    `json:"expires_in"`
+	ErrCode   int    `json:"errcode"`
+	ErrMsg    string `json:"errmsg"`
+}
+
+// JSSdkConfig JSSDK配置
+type JSSdkConfig struct {
+	AppID     string `json:"appId"`
+	Timestamp int64  `json:"timestamp"`
+	NonceStr  string `json:"nonceStr"`
+	Signature string `json:"signature"`
 }
 
 // GetJSSdkTicket 获取JS-SDK票据
@@ -264,4 +276,71 @@ func (u *IdentUser) GetUserInfo(accessToken, openID string) (*UserProfile, error
 	}
 
 	return &userResp.UserProfile, nil
+}
+
+// GenerateJSSdkConfig 生成JSSDK配置
+// @Description: 根据ticket和url生成JSSDK签名配置
+// @param ticket jsapi_ticket
+// @param url 当前网页的URL，不包含#及其后面部分
+// @return *JSSdkConfig JSSDK配置对象
+// @return error 错误信息
+func (u *IdentUser) GenerateJSSdkConfig(ticket, url string) (*JSSdkConfig, error) {
+	// 生成随机字符串
+	nonceStr := generateNonceStr()
+
+	// 获取当前时间戳
+	timestamp := time.Now().Unix()
+
+	// 生成签名
+	signature := generateSignature(ticket, nonceStr, timestamp, url)
+
+	return &JSSdkConfig{
+		AppID:     u.config.AppID,
+		Timestamp: timestamp,
+		NonceStr:  nonceStr,
+		Signature: signature,
+	}, nil
+}
+
+// generateNonceStr 生成随机字符串
+func generateNonceStr() string {
+	b := make([]byte, 16)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+// generateSignature 生成JSSDK签名
+// 签名算法：
+// 1. 对所有待签名参数按照字段名的ASCII码从小到大排序（字典序）
+// 2. 使用URL键值对的格式（即key1=value1&key2=value2…）拼接成字符串string1
+// 3. 对string1进行sha1签名，得到signature
+func generateSignature(ticket, nonceStr string, timestamp int64, url string) string {
+	// 构建待签名参数
+	params := map[string]string{
+		"jsapi_ticket": ticket,
+		"noncestr":     nonceStr,
+		"timestamp":    fmt.Sprintf("%d", timestamp),
+		"url":          url,
+	}
+
+	// 获取所有key并排序
+	keys := make([]string, 0, len(params))
+	for k := range params {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	// 拼接字符串
+	var parts []string
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s=%s", k, params[k]))
+	}
+	str := strings.Join(parts, "&")
+
+	// SHA1签名
+	h := sha1.New()
+	h.Write([]byte(str))
+	signature := hex.EncodeToString(h.Sum(nil))
+
+	return signature
 }
