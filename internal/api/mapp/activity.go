@@ -16,9 +16,37 @@ import (
 	"gorm.io/gorm"
 )
 
+// PublicListActivity godoc
+// @Summary 公开活动列表
+// @Description 公开活动列表接口（无需登录）
+// @Tags 活动/公开接口
+// @Accept json
+// @Produce json
+// @Param data body request.ListActivityReq true "活动列表请求参数"
+// @Success 200 {object} resp.Response{data=response.ListActivityResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/public_list [post]
+// @since 2024-11-24
+func PublicListActivity(ctx *gin.Context) {
+	var req request.ListActivityReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	req.UserId = 0 // 公开接口，无需登录，userId 设置为 0
+	activityList, err := logic.NewActivityLogic(ctx, global.DB).ListActivity(&req)
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, response.ListActivityResp{
+		List: activityList,
+	})
+}
+
 // ListActivity godoc
 // @Summary 活动列表
-// @Description 活动列表接口
+// @Description 活动列表接口（需要登录）
 // @Tags 活动
 // @Accept json
 // @Produce json
@@ -44,9 +72,36 @@ func ListActivity(ctx *gin.Context) {
 	})
 }
 
+// PublicDetailActivity godoc
+// @Summary 公开活动详情
+// @Description 公开活动详情接口（无需登录）
+// @Tags 活动/公开接口
+// @Accept json
+// @Produce json
+// @Param data body request.DetailActivityReq true "活动详情请求参数"
+// @Success 200 {object} resp.Response{data=response.DetailActivityResp} "成功"
+// @Failure 400 {object} resp.Response "请求错误"
+// @Router /activity/public_detail [post]
+// @since 2024-11-24
+func PublicDetailActivity(ctx *gin.Context) {
+	var req request.DetailActivityReq
+	if err := requestBase.ShouldBindJson(ctx, &req); err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	activity, err := logic.NewActivityLogic(ctx, global.DB).DetailActivity(0, req.ActivityId) // 公开接口，userId 设置为 0
+	if err != nil {
+		resp.FailWithMessage(ctx, err.Error())
+		return
+	}
+	resp.OkWithData(ctx, response.DetailActivityResp{
+		Item: activity,
+	})
+}
+
 // DetailActivity godoc
 // @Summary 活动详情
-// @Description 活动详情接口
+// @Description 活动详情接口（需要登录）
 // @Tags 活动
 // @Accept json
 // @Produce json
