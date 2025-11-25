@@ -59,7 +59,8 @@ func (s *UserSignUpService) GetUserSignUpedProfileMap(userProfile *model.UserPro
 	}
 	err := s.db.Model(&model.UserSignUp{}).Preload("UserProfile.ProfileTags").
 		Joins("left join user_profile ON user_sign_up.user_id = user_profile.user_id").
-		Where("activity_id in ? and status = ?", activityIds, model.UserSignUpStatusCompleted).
+		Where("activity_id in ? and status in ?", activityIds, []int{
+			model.UserSignUpStatusCompleted, model.UserSignUpStatusCheckedIn, model.UserSignUpStatusAttended}).
 		Order(
 			findOrder +
 				"user_profile.is_fake desc, " +
