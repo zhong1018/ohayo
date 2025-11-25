@@ -131,7 +131,7 @@ func (s *ActivityService) SignUpActivity(req requestMapp.SignUpActivityReq) (str
 		return "", errors.New("未填写个人信息，无法报名")
 	}
 
-	if userSignUp.Status == model.UserSignUpStatusCompleted {
+	if utils.InArray(userSignUp.Status, []int{model.UserSignUpStatusCompleted, model.UserSignUpStatusCheckedIn, model.UserSignUpStatusAttended}) {
 		return "", errors.New("活动已报名")
 	}
 
@@ -190,7 +190,7 @@ func (s *ActivityService) SignUpActivityOffline(req requestMapp.SignUpActivityRe
 		if userSignUp.Status == model.UserSignUpStatusUncompleted {
 			return errors.New("活动已预报名")
 		}
-		if userSignUp.Status == model.UserSignUpStatusCompleted {
+		if utils.InArray(userSignUp.Status, []int{model.UserSignUpStatusCompleted, model.UserSignUpStatusCheckedIn, model.UserSignUpStatusAttended}) {
 			return errors.New("活动已报名")
 		}
 		userSignUp.Status = model.UserSignUpStatusUncompleted
@@ -212,7 +212,7 @@ func (s *ActivityService) SignUpAfterPay(activityId int, userId int) error {
 	if err != nil {
 		return err
 	}
-	if userSignUp.Status == model.UserSignUpStatusCompleted {
+	if utils.InArray(userSignUp.Status, []int{model.UserSignUpStatusCompleted, model.UserSignUpStatusCheckedIn, model.UserSignUpStatusAttended}) {
 		return errors.New("活动已报名")
 	}
 	if userSignUp.User.IsFake == _const.Yes {
