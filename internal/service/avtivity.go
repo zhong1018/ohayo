@@ -63,7 +63,7 @@ func (s *ActivityService) getDbByFilter(param *ActivitySearchParam) *gorm.DB {
 		db = db.Order(fmt.Sprintf("%s %s", param.SortReq.Sort.Field, param.SortReq.Sort.Type))
 	} else {
 		// 默认排序
-		db = db.Order("start_time desc")
+		db = db.Order("status asc, start_time desc")
 	}
 
 	return db
@@ -73,7 +73,7 @@ func (s *ActivityService) getDbByFilter(param *ActivitySearchParam) *gorm.DB {
 func (s *ActivityService) List(param *ActivitySearchParam) ([]*model.Activity, error) {
 	var results []*model.Activity
 	db := s.getDbByFilter(param)
-	err := db.Find(&results).Order("status asc, start_time desc").Error
+	err := db.Find(&results).Error
 	if err != nil {
 		return nil, err
 	}
